@@ -1,0 +1,4152 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMzI3MTU5MDEzMDk3ODY2NDc1NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzUwOWVlNmY5NTNmYTAzMDFfYW1vZ2FlX2hhbmd1bF9yYWluLmh0bWwtODUwIn0sImV4cCI6MTc5NzEzOTY5NiwiaWF0IjoxNzk3MTM2MDk2LCJhbGciOiJSUzI1NiJ9.o-04fB84NvdmCMFFq3ssD24EqoiZWOrB0ObxGPTv1SkiZk_lDyH8y3M14mbofaclNjobf8c5f6araTnoC7FMFUPJlMX_YVPVgY1DYOEg3fZHx7lfHZ-JeyEWc5nwxlqGDC02e3ORl_HwVDSZRoVya6SmGec6AkWc1cbnGmd3czv9L-0lws9J1eDWXvcSaFgqgY6BNlNaqlKR4w3BE3Sue_kfBMPlTws8HSQoR1BgFQHa6CYZcqKF9YzRfs-m_QDt_geNNsL9UcQ8wHrrsh1wLjvC5mRK-8Irq4BgeCR1zmLLLzruSE2I6zx7H6hacZoPkDYDgimdwNinSgQRGFdjUA","c_509ee6f953fa0301_amogae_hangul_rain.html-850")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>귀요미의 한글 산성비 디펜스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&amp;family=Noto+Sans+KR:wght@500;700;900&amp;display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDK (Firestore 실시간 공유 순위표 연동) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg-top: #c2e9ff;
+      --bg-bottom: #fff4fa;
+      --panel-bg: rgba(255, 255, 255, 0.96);
+      --primary: #ff75ad;
+      --primary-dark: #e64980;
+      --secondary: #5cb8ff;
+      --accent: #ffd54f;
+      --text-main: #3e334a;
+      --text-sub: #6f607d;
+      --border-soft: #f0d2e3;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Jua', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+    }
+
+    /* 전체화면 꽉 차는 와이드 게임 컨테이너 */
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
+
+    /* 상단 상태바 (HUD) - 노트북/데스크탑 한 줄 맞춤 */
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(6px, 1vh, 10px) 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--border-soft);
+      z-index: 10;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(130, 155, 195, 0.12);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #fff;
+      border: 2.5px solid #ead0e1;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      white-space: nowrap;
+    }
+
+    .badge strong {
+      color: var(--primary-dark);
+      font-size: 20px;
+    }
+
+    /* 플레이어 이름 입력 배지 */
+    .name-badge {
+      background: #fff8fb;
+      border-color: #ff9ec7;
+      padding: 4px 12px;
+    }
+
+    #hud-player-name {
+      width: 115px;
+      border: none;
+      background: transparent;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 18px;
+      color: #d81b60;
+      outline: none;
+      text-align: center;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #hud-player-name::placeholder {
+      color: #d4a5bc;
+    }
+
+    .badge.mode-badge {
+      background: #f5e6fa;
+      border-color: #ce93d8;
+      color: #6a1b9a;
+    }
+
+    .badge.stage-badge {
+      background: #fff7db;
+      border-color: #ffd54f;
+    }
+
+    .badge.course-badge {
+      background: #e8f5ff;
+      border-color: #90caf9;
+      color: #1976d2;
+    }
+
+    .target-select-badge {
+      background: #f0f9ff;
+      border-color: #90caf9;
+      padding: 5px 12px;
+    }
+
+    #hud-target-select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 18px;
+      color: #1565c0;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* 진행률 바 */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff;
+      border: 2.5px solid #dfd1f0;
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 17px;
+    }
+
+    .progress-bar-bg {
+      width: 110px;
+      height: 14px;
+      background: #efe7f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9a9e 0%, #ff5c97 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 상단 액션 버튼 */
+    .icon-btn {
+      background: #fff;
+      border: 2.5px solid #e3d2e8;
+      border-radius: 16px;
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 17px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: #fff2f8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(255, 117, 173, 0.18);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.rank-btn {
+      background: #fff8e1;
+      border-color: #ffd54f;
+      color: #8d6e00;
+    }
+
+    .icon-btn.save-btn {
+      background: #e8f5e9;
+      border-color: #81c784;
+      color: #2e7d32;
+    }
+
+    .icon-btn.fullscreen-btn {
+      background: #e3f2fd;
+      border-color: #64b5f6;
+      color: #1565c0;
+    }
+
+    .icon-btn.bgm-btn {
+      background: #fff0f6;
+      border-color: #f48fb1;
+      color: #ad1457;
+    }
+
+    .icon-btn.bgm-btn.off {
+      background: #f5f5f5;
+      border-color: #dcdcdc;
+      color: #888;
+    }
+
+    /* 메인 게임 캔버스 영역 */
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 찬스 발동 알림 배너 */
+    #chance-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: linear-gradient(135deg, #fff8d6 0%, #ffe082 100%);
+      border: 4px solid #ffb300;
+      color: #5d4000;
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-size: 24px;
+      box-shadow: 0 10px 26px rgba(255, 179, 0, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    #chance-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 토스트 메시지 (파일저장, 복사 완료 등) */
+    #toast-banner {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(62, 51, 74, 0.94);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 16px;
+      font-size: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 단어연습 전용 하단 입력 바 - 크고 선명하게 */
+    #word-input-bar {
+      background: rgba(255, 250, 253, 0.97);
+      border-top: 3px solid #f5c2da;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 12;
+    }
+
+    #word-input-bar.hidden {
+      display: none;
+    }
+
+    .input-guide-tag {
+      background: #ffe0ee;
+      color: #c2185b;
+      padding: 9px 18px;
+      border-radius: 16px;
+      font-size: 19px;
+      white-space: nowrap;
+    }
+
+    #word-input {
+      width: 340px;
+      max-width: 55vw;
+      padding: 11px 22px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 27px;
+      color: #3e334a;
+      background: #ffffff;
+      border: 3.5px solid #ff8ec0;
+      border-radius: 20px;
+      outline: none;
+      text-align: center;
+      box-shadow: inset 0 2px 6px rgba(255, 117, 173, 0.14);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #word-input:focus {
+      border-color: #ff4d8d;
+      box-shadow: 0 0 0 5px rgba(255, 117, 173, 0.22);
+    }
+
+    #word-input.shake {
+      animation: inputShake 0.32s ease;
+      border-color: #ef5350;
+      background: #fff5f5;
+    }
+
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    #btn-word-submit {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ff85b3 0%, #ff5291 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d93b75;
+      white-space: nowrap;
+    }
+
+    #btn-word-submit:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d93b75;
+    }
+
+    /* 하단 가상 키보드 가이드 영역 + 자판 숨기기 토글 */
+    #keyboard-wrapper {
+      position: relative;
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 2.5px solid var(--border-soft);
+      padding: 8px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    #keyboard-guide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #keyboard-guide.collapsed {
+      display: none;
+    }
+
+    #btn-toggle-kb {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f6effa;
+      border: 2px solid #dfcce8;
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: #5c4b6e;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    #btn-toggle-kb:hover {
+      background: #ece0f5;
+    }
+
+    #keyboard-wrapper.is-collapsed {
+      padding: 6px 16px;
+      justify-content: flex-end;
+    }
+
+    #keyboard-wrapper.is-collapsed #btn-toggle-kb {
+      position: static;
+      transform: none;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+    }
+
+    .kb-key {
+      width: 52px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f5f2f8;
+      border: 2.5px solid #e1d9ea;
+      border-bottom-width: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #b4a9c2;
+      transition: all 0.08s ease;
+      position: relative;
+    }
+
+    .kb-key .sub-shift {
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      font-size: 12px;
+      color: #e64980;
+    }
+
+    /* 손가락 구역별 파스텔 틴트 */
+    .kb-key.active-course.f-pinky   { background: #fff0f5; border-color: #f8bbd0; color: #5c4352; }
+    .kb-key.active-course.f-ring    { background: #fff8e7; border-color: #ffe0b2; color: #5c4b3b; }
+    .kb-key.active-course.f-middle  { background: #f1f8e9; border-color: #c5e1a5; color: #43543b; }
+    .kb-key.active-course.f-index-l { background: #e3f2fd; border-color: #90caf9; color: #364c63; }
+    .kb-key.active-course.f-index-r { background: #f3e5f5; border-color: #ce93d8; color: #523b5c; }
+
+    .kb-key.target-hint {
+      border-color: #ff5c97 !important;
+      background: #ffe3ef !important;
+      color: #c2185b !important;
+      box-shadow: 0 0 12px rgba(255, 92, 151, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .kb-key.home-key::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: #ff8ec0;
+    }
+
+    .kb-key.pressed {
+      transform: translateY(3px) !important;
+      border-bottom-width: 2px !important;
+      background: #ffd6e8 !important;
+      border-color: #ff5c97 !important;
+      color: #c2185b !important;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* 모달 오버레이 (노트북·데스크탑 모두 무스크롤 한 화면 맞춤) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(62, 51, 74, 0.48);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: clamp(8px, 1.4vh, 18px) 18px;
+      animation: fadeIn 0.22s ease;
+      overflow: hidden;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--panel-bg);
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      padding: clamp(14px, 2vh, 26px) clamp(18px, 2.5vw, 32px);
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(62, 51, 74, 0.32);
+      animation: popUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: calc(100% - 8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* 시작 화면 전용 와이드 2단 카드 (세로 높이를 절반으로 줄여 스크롤 완전 제거) */
+    .modal-card.start-wide-card {
+      max-width: 1020px;
+    }
+
+    .start-columns {
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: clamp(14px, 2vw, 24px);
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .start-col-left,
+    .start-col-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255, 250, 253, 0.75);
+      border: 2px solid #f4dfec;
+      border-radius: 22px;
+      padding: clamp(12px, 1.6vh, 18px);
+    }
+
+    .start-col-left {
+      text-align: center;
+    }
+
+    .title-pill {
+      display: inline-block;
+      background: #ffe0ee;
+      color: #d81b60;
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: clamp(14px, 1.6vh, 16px);
+      margin-bottom: 6px;
+    }
+
+    .modal-card h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3.2vh, 34px);
+      color: #3e334a;
+      text-shadow: 2px 2px 0 #ffe8f2;
+    }
+
+    .modal-card p.desc {
+      margin: 0 0 clamp(8px, 1.4vh, 14px);
+      font-size: clamp(15px, 1.8vh, 17.5px);
+      color: var(--text-sub);
+      line-height: 1.42;
+    }
+
+    /* 모달 내 플레이어 이름 입력 박스 */
+    .player-name-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff5fa;
+      border: 2.5px solid #ffb3d1;
+      border-radius: 18px;
+      padding: clamp(7px, 1.1vh, 10px) 14px;
+      margin-bottom: clamp(8px, 1.3vh, 12px);
+      font-size: clamp(16px, 1.8vh, 18.5px);
+      flex-wrap: wrap;
+    }
+
+    .player-name-input {
+      width: 190px;
+      padding: 5px 12px;
+      border: 2.5px solid #ff8ec0;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: clamp(17px, 2vh, 19.5px);
+      color: #d81b60;
+      text-align: center;
+      background: #fff;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .player-name-input:focus {
+      border-color: #e64980;
+      box-shadow: 0 0 0 4px rgba(255, 117, 173, 0.2);
+    }
+
+    /* 모드 선택 탭 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: clamp(8px, 1.3vh, 12px);
+      background: #f4edf9;
+      padding: 6px;
+      border-radius: 18px;
+      border: 2px solid #e4d4f0;
+    }
+
+    .mode-tab {
+      padding: clamp(8px, 1.2vh, 11px) 10px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: clamp(17px, 2vh, 20px);
+      color: #7d6e8c;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mode-tab small {
+      font-size: clamp(12.5px, 1.4vh, 14px);
+      opacity: 0.9;
+    }
+
+    .mode-tab.selected {
+      background: #ffffff;
+      color: #d81b60;
+      box-shadow: 0 4px 14px rgba(216, 27, 96, 0.18);
+    }
+
+    .section-label {
+      text-align: left;
+      font-size: clamp(15px, 1.8vh, 17.5px);
+      color: #5c4c6b;
+      margin: clamp(4px, 0.8vh, 8px) 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* 코스 선택 버튼 그리드 */
+    .course-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: clamp(8px, 1.3vh, 12px);
+    }
+
+    .select-card {
+      background: #fff;
+      border: 2.5px solid #e6daeb;
+      border-radius: 16px;
+      padding: clamp(8px, 1.2vh, 11px) 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .select-card:hover {
+      border-color: #ffb3d1;
+      background: #fff9fc;
+    }
+
+    .select-card.selected {
+      background: #fff0f6;
+      border-color: #ff6ea8;
+      box-shadow: 0 4px 12px rgba(255, 117, 173, 0.22);
+    }
+
+    .select-card .c-title {
+      font-size: clamp(16px, 1.9vh, 18.5px);
+      color: var(--text-main);
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .select-card .c-keys {
+      font-size: clamp(12.5px, 1.45vh, 14px);
+      color: #7d6d8c;
+      display: block;
+      line-height: 1.3;
+    }
+
+    /* 시작 단계 & 목표 개수 선택 버튼들 */
+    .option-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: clamp(8px, 1.3vh, 12px);
+    }
+
+    .stage-btn, .target-btn {
+      flex: 1;
+      padding: clamp(7px, 1.1vh, 10px) 4px;
+      border-radius: 14px;
+      border: 2.5px solid #dfe7f5;
+      background: #fff;
+      font-family: inherit;
+      font-size: clamp(15px, 1.8vh, 17.5px);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .stage-btn:hover, .target-btn:hover {
+      border-color: #90caf9;
+    }
+
+    .stage-btn.selected, .target-btn.selected {
+      background: #e3f2fd;
+      border-color: #2196f3;
+      color: #0d47a1;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(33, 150, 243, 0.2);
+    }
+
+    .stage-btn.stage-5.selected {
+      background: #ffebee;
+      border-color: #ef5350;
+      color: #b71c1c;
+    }
+
+    /* 메인 액션 버튼 */
+    .btn-primary {
+      width: 100%;
+      padding: clamp(11px, 1.6vh, 15px) 20px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #ff85b3 0%, #ff4d8d 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(19px, 2.3vh, 23px);
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d93b75, 0 10px 20px rgba(255, 77, 141, 0.32);
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #d93b75, 0 5px 12px rgba(255, 77, 141, 0.3);
+    }
+
+    /* 게임 오버 선택지 버튼 그룹 */
+    .gameover-choices {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.1vh, 11px);
+      margin-top: clamp(10px, 1.4vh, 14px);
+    }
+
+    .choice-btn {
+      padding: clamp(9px, 1.3vh, 13px) 18px;
+      border-radius: 16px;
+      border: 2.5px solid #e2d5eb;
+      background: #fff;
+      font-family: inherit;
+      font-size: clamp(17px, 2vh, 19.5px);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+
+    .choice-btn.focused {
+      background: #fff0f6;
+      border-color: #ff6ea8;
+      color: #d81b60;
+      transform: scale(1.015);
+      box-shadow: 0 6px 18px rgba(255, 117, 173, 0.25);
+    }
+
+    .choice-btn .key-hint {
+      font-size: 15px;
+      background: #f2e8f7;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #6f607d;
+    }
+
+    .choice-btn.focused .key-hint {
+      background: #ff6ea8;
+      color: #fff;
+    }
+
+    .info-tips {
+      display: flex;
+      justify-content: center;
+      background: #fffbf0;
+      border: 2px dashed #ffd54f;
+      border-radius: 14px;
+      padding: clamp(7px, 1.1vh, 10px) 12px;
+      margin-bottom: 0;
+      font-size: clamp(14px, 1.65vh, 16px);
+      color: #6d4c41;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 820px) {
+      .start-columns {
+        grid-template-columns: 1fr;
+      }
+      .overlay {
+        overflow-y: auto;
+      }
+    }
+
+    .stat-summary {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      background: #f7f3fc;
+      border-radius: 16px;
+      padding: clamp(9px, 1.3vh, 13px) 16px;
+      margin: clamp(8px, 1.2vh, 12px) 0;
+      font-size: clamp(17px, 2vh, 19.5px);
+    }
+
+    /* 순위표 모달 스타일 */
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .rank-tab {
+      padding: 6px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #e2d5eb;
+      background: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+
+    .rank-tab.active {
+      background: #ffedf5;
+      border-color: #ff6ea8;
+      color: #d81b60;
+    }
+
+    .rank-table-wrap {
+      max-height: clamp(200px, 38vh, 340px);
+      overflow-y: auto;
+      border: 2.5px solid #eddceb;
+      border-radius: 16px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+
+    .stat-summary {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      background: #f7f3fc;
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin: 14px 0;
+      font-size: 20px;
+    }
+
+    /* 순위표 모달 스타일 */
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .rank-tab {
+      padding: 8px 18px;
+      border-radius: 14px;
+      border: 2.5px solid #e2d5eb;
+      background: #fff;
+      font-family: inherit;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+
+    .rank-tab.active {
+      background: #ffedf5;
+      border-color: #ff6ea8;
+      color: #d81b60;
+    }
+
+    .rank-table-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 2.5px solid #eddceb;
+      border-radius: 18px;
+      background: #fff;
+      margin-bottom: 16px;
+    }
+
+    table.rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+
+    table.rank-table th {
+      position: sticky;
+      top: 0;
+      background: #fdf2f8;
+      padding: 11px 8px;
+      border-bottom: 2px solid #f0d2e3;
+      color: #880e4f;
+    }
+
+    table.rank-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f5ebf2;
+    }
+
+    table.rank-table tr:nth-child(1) td { background: #fffdf0; font-weight: bold; }
+    table.rank-table tr:nth-child(2) td { background: #fafcff; }
+    table.rank-table tr:nth-child(3) td { background: #fff9f5; }
+
+    .rank-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .rank-action-btn {
+      padding: 11px 20px;
+      border-radius: 16px;
+      border: 2.5px solid #d8c8e3;
+      background: #fff;
+      font-family: inherit;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .rank-action-btn.primary {
+      background: #ff5c97;
+      border-color: #ff5c97;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- 상단 HUD -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="badge name-badge" title="순위에 등록될 플레이어 이름">
+          🧸 <input type="text" id="hud-player-name" maxlength="10" value="귀요미" placeholder="이름 입력">
+        </div>
+        <div class="badge mode-badge" id="hud-mode">⌨️ 자리연습</div>
+        <div class="badge stage-badge">🌈 <span id="hud-stage">1단계</span></div>
+        <div class="badge course-badge" id="hud-course">기본자리</div>
+        <div class="badge target-select-badge" title="단계당 목표 개수 변경">
+          🎯
+          <select id="hud-target-select">
+            <option value="15">15개</option>
+            <option value="28" selected="">28개</option>
+            <option value="50">50개</option>
+            <option value="100">100개</option>
+          </select>
+        </div>
+        <div class="progress-wrap" title="다음 단계까지 남은 목표">
+          <span>진행</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="hud-progress-fill" style="width: 0%;"></div>
+          </div>
+          <span id="hud-progress-text">0/28</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="badge">⭐ <strong id="hud-score">0</strong></div>
+        <button class="icon-btn rank-btn" id="btn-open-rank" title="지인 실시간 공유 순위표">🏆 순위표</button>
+        <button class="icon-btn save-btn" id="btn-download-html" title="현재 게임을 index.html 파일로 저장">💾 파일저장</button>
+        <button class="icon-btn bgm-btn" id="btn-bgm" title="배경음악 켜기/끄기">🎵 BGM</button>
+        <button class="icon-btn" id="btn-sound" title="효과음 켜기/끄기">🔊 효과음</button>
+        <button class="icon-btn" id="btn-pause" title="일시정지 (Esc)">⏸ 일시정지</button>
+        <button class="icon-btn fullscreen-btn" id="btn-fullscreen" title="전체화면 전환">⛶ 전체화면</button>
+      </div>
+    </div>
+
+    <!-- 메인 게임 캔버스 및 오버레이 컨테이너 -->
+    <div id="canvas-container">
+      <canvas id="gameCanvas" width="948" height="566"></canvas>
+      <div id="chance-banner">⚡ 찬스 발동!</div>
+
+      <!-- 1. 시작 화면 오버레이 (노트북·데스크탑 무스크롤 2단 와이드 구성) -->
+      <div class="overlay" id="start-overlay">
+        <div class="modal-card start-wide-card">
+          <div style="margin-bottom: clamp(6px, 1vh, 12px);">
+            <div class="title-pill">지우개 귀요미의 구름 지키기</div>
+            <h1>☁️ 귀요미의 한글 산성비 디펜스 ☁️</h1>
+          </div>
+
+          <div class="start-columns">
+            <!-- 왼쪽 컬럼: 규칙 안내, 이름 입력, 모드 선택, 찬스 팁 -->
+            <div class="start-col-left">
+              <p class="desc">
+                하늘에서 내려오는 글자와 단어를 지워 <strong>귀요미</strong>의 구름을 지켜주세요!<br>
+                글자를 놓치면 귀요미의 <strong>구름 발판 5개</strong>가 하나씩 사라져요.
+              </p>
+
+              <div class="player-name-box">
+                <span>🧸 이름:</span>
+                <input type="text" id="start-player-name" class="player-name-input" maxlength="10" value="귀요미" placeholder="이름 입력">
+                <span style="font-size:14px; color:#8b7b9b;">(순위표 등록)</span>
+              </div>
+
+              <div class="mode-tabs" id="mode-tabs">
+                <button class="mode-tab selected" data-mode="POSITION">
+                  <span>⌨️ 자리연습 모드</span>
+                  <small>자판 1번만 누르면 즉시 톡!</small>
+                </button>
+                <button class="mode-tab" data-mode="WORD">
+                  <span>📝 단어연습 모드</span>
+                  <small>낱말 입력 후 Enter / Space</small>
+                </button>
+              </div>
+
+              <div class="info-tips">
+                <span>💛 <strong>노란 글자/단어</strong>: 놓쳐도 OK!<br>맞히면 <b>번개(싹쓸이) · 얼음(정지) · 구름복구</b> 찬스 발동!</span>
+              </div>
+            </div>
+
+            <!-- 오른쪽 컬럼: 코스 선택, 목표 개수, 시작 난이도, 출발 버튼 -->
+            <div class="start-col-right">
+              <div>
+                <div class="section-label" style="margin-top:0;">
+                  <span id="course-section-title">1. 연습할 자리 코스 선택 (누적 진행)</span>
+                  <span id="course-section-hint" style="font-size:13.5px; color:#e64980;">※ 한/영 키 상관없이 자판 1번만 누르면 지워져요!</span>
+                </div>
+                <div class="course-grid" id="course-grid"><button class="select-card selected" data-course="0">
+          <span class="c-title">🌱 1단계: 기본자리</span>
+          <span class="c-keys">ㅁ ㄴ ㅇ ㄹ ㅎ ㅗ ㅓ ㅏ ㅣ</span>
+        </button><button class="select-card" data-course="1">
+          <span class="c-title">🌿 2단계: 윗자리 누적</span>
+          <span class="c-keys">기본자리 + ㅂ ㅈ ㄷ ㄱ ㅅ ㅛ ㅕ ㅑ ㅐ ㅔ</span>
+        </button><button class="select-card" data-course="2">
+          <span class="c-title">🍀 3단계: 아랫자리 누적</span>
+          <span class="c-keys">기본·윗자리 + ㅋ ㅌ ㅊ ㅍ ㅠ ㅜ ㅡ</span>
+        </button><button class="select-card" data-course="3">
+          <span class="c-title">🌟 4단계: 종합 + 쌍자음</span>
+          <span class="c-keys">모든 자판 + ㅃ ㅉ ㄸ ㄲ ㅆ</span>
+        </button></div>
+
+                <div class="section-label">
+                  <span>2. 단계별 목표 개수 선택</span>
+                </div>
+                <div class="option-row" id="target-selector">
+                  <button class="target-btn" data-target="15">15개 (짧게)</button>
+                  <button class="target-btn selected" data-target="28">28개 (기본)</button>
+                  <button class="target-btn" data-target="50">50개 (길게)</button>
+                  <button class="target-btn" data-target="100">100개 (마라톤)</button>
+                </div>
+
+                <div class="section-label">
+                  <span>3. 시작 난이도 단계 선택 (5단계는 폭우 주의!)</span>
+                </div>
+                <div class="option-row" id="stage-selector">
+                  <button class="stage-btn selected" data-stage="1">1단계</button>
+                  <button class="stage-btn" data-stage="2">2단계</button>
+                  <button class="stage-btn" data-stage="3">3단계</button>
+                  <button class="stage-btn" data-stage="4">4단계</button>
+                  <button class="stage-btn stage-5" data-stage="5">5단계☔</button>
+                </div>
+              </div>
+
+              <button class="btn-primary" id="btn-start-game">귀요미와 출발하기! (Space)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 단계 클리어 오버레이 -->
+      <div class="overlay hidden" id="stageclear-overlay">
+        <div class="modal-card">
+          <div class="title-pill">참 잘했어요!</div>
+          <h1 id="clear-title">🎉 1단계 통과! 🎉</h1>
+          <p class="desc" id="clear-desc">귀요미가 구름 위에서 신나게 춤을 춥니다!</p>
+          <div class="stat-summary">
+            <div>현재 점수: <strong id="clear-score" style="color:#e64980;">0</strong>점</div>
+            <div>남은 구름: <strong id="clear-clouds" style="color:#1e88e5;">5</strong>개</div>
+          </div>
+          <button class="btn-primary" id="btn-next-stage">다음 단계로 출발! (Space)</button>
+        </div>
+      </div>
+
+      <!-- 3. 게임 오버 오버레이 -->
+      <div class="overlay hidden" id="gameover-overlay">
+        <div class="modal-card">
+          <div class="title-pill" style="background:#eceff1; color:#546e7a;">구름이 모두 사라졌어요...</div>
+          <h1>ㅠㅠ 귀요미가 떨어졌어요!</h1>
+          <p class="desc" id="gameover-msg">기록이 순위표에 등록되었어요!</p>
+
+          <div class="player-name-box">
+            <span>🧸 기록된 이름:</span>
+            <input type="text" id="go-player-name" class="player-name-input" maxlength="10" value="귀요미">
+          </div>
+
+          <div class="stat-summary">
+            <div>도달: <strong id="go-stage">1단계</strong></div>
+            <div>목표: <strong id="go-target">28개</strong></div>
+            <div>최종 점수: <strong id="go-score" style="color:#e64980;">0</strong>점</div>
+          </div>
+
+          <div class="gameover-choices" id="gameover-choices">
+            <button class="choice-btn focused" id="btn-retry-current" data-choice="0">
+              <span>🔄 종료된 단계(<b id="retry-stage-num">1</b>단계)에서 재도전</span>
+              <span class="key-hint">Space / 1</span>
+            </button>
+            <button class="choice-btn" id="btn-retry-first" data-choice="1">
+              <span>🌱 1단계부터 다시 시작</span>
+              <span class="key-hint">2</span>
+            </button>
+            <button class="choice-btn" id="btn-go-rank" data-choice="2">
+              <span>🏆 지인 통합 순위표 확인하기</span>
+              <span class="key-hint">3</span>
+            </button>
+            <button class="choice-btn" id="btn-back-home" data-choice="3">
+              <span>🏠 모드·코스 선택 화면으로</span>
+              <span class="key-hint">Esc</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 일시정지 오버레이 -->
+      <div class="overlay hidden" id="pause-overlay">
+        <div class="modal-card">
+          <div class="title-pill">잠시 쉬어가기</div>
+          <h1>⏸ 일시정지</h1>
+          <p class="desc">귀요미와 함께 손가락을 가볍게 풀어주세요!</p>
+          <div class="gameover-choices">
+            <button class="choice-btn focused" id="btn-resume">
+              <span>▶ 계속하기</span>
+              <span class="key-hint">Space / Esc</span>
+            </button>
+            <button class="choice-btn" id="btn-pause-restart">
+              <span>🔄 현재 단계 처음부터</span>
+              <span class="key-hint">R</span>
+            </button>
+            <button class="choice-btn" id="btn-pause-rank">
+              <span>🏆 순위표 보기</span>
+              <span class="key-hint">L</span>
+            </button>
+            <button class="choice-btn" id="btn-pause-home">
+              <span>🏠 모드·코스 변경하기</span>
+              <span class="key-hint">H</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 지인 실시간 통합 순위표 오버레이 -->
+      <div class="overlay hidden" id="rank-overlay">
+        <div class="modal-card" style="max-width: 780px;">
+          <div class="title-pill" id="rank-sync-status">🌐 실시간 공유 순위표 연결 중...</div>
+          <h1>🏆 명예의 전당 (통합 순위표)</h1>
+          <p class="desc">함께 플레이한 지인들의 최고 점수가 실시간으로 집계됩니다!</p>
+
+          <div class="rank-tabs" id="rank-tabs">
+            <button class="rank-tab active" data-filter="ALL">전체 순위</button>
+            <button class="rank-tab" data-filter="POSITION">⌨️ 자리연습</button>
+            <button class="rank-tab" data-filter="WORD">📝 단어연습</button>
+          </div>
+
+          <div class="rank-table-wrap">
+            <table class="rank-table">
+              <thead>
+                <tr>
+                  <th style="width:10%;">순위</th>
+                  <th style="width:20%;">이름</th>
+                  <th style="width:18%;">점수</th>
+                  <th style="width:24%;">모드 / 코스</th>
+                  <th style="width:14%;">목표/단계</th>
+                  <th style="width:14%;">날짜</th>
+                </tr>
+              </thead>
+              <tbody id="rank-tbody">
+                <tr><td colspan="6" style="padding:24px; color:#888;">순위 데이터를 불러오는 중입니다...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rank-actions">
+            <button class="rank-action-btn" id="btn-refresh-rank">🔄 새로고침</button>
+            <button class="rank-action-btn" id="btn-export-csv">📥 엑셀(CSV) 저장</button>
+            <button class="rank-action-btn primary" id="btn-close-rank">닫기 (Esc)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단어연습 모드 하단 입력창 -->
+    <div id="word-input-bar" class="hidden">
+      <span class="input-guide-tag">단어 입력</span>
+      <input type="text" id="word-input" placeholder="낱말을 치고 Enter!" autocomplete="off" spellcheck="false">
+      <button id="btn-word-submit" type="button">지우기 (Enter)</button>
+    </div>
+
+    <!-- 하단 가상 키보드 가이드 + 접기 버튼 -->
+    <div id="keyboard-wrapper">
+      <div id="keyboard-guide"><div class="kb-row"><div class="kb-key f-pinky">ㅂ<span class="sub-shift">ㅃ</span></div><div class="kb-key f-ring">ㅈ<span class="sub-shift">ㅉ</span></div><div class="kb-key f-middle">ㄷ<span class="sub-shift">ㄸ</span></div><div class="kb-key f-index-l">ㄱ<span class="sub-shift">ㄲ</span></div><div class="kb-key f-index-l">ㅅ<span class="sub-shift">ㅆ</span></div><div class="kb-key f-index-r">ㅛ</div><div class="kb-key f-index-r">ㅕ</div><div class="kb-key f-middle">ㅑ</div><div class="kb-key f-ring">ㅐ</div><div class="kb-key f-pinky">ㅔ</div></div><div class="kb-row"><div class="kb-key f-pinky active-course">ㅁ</div><div class="kb-key f-ring active-course">ㄴ</div><div class="kb-key f-middle active-course">ㅇ</div><div class="kb-key f-index-l home-key active-course">ㄹ</div><div class="kb-key f-index-l active-course">ㅎ</div><div class="kb-key f-index-r active-course">ㅗ</div><div class="kb-key f-index-r home-key active-course">ㅓ</div><div class="kb-key f-middle active-course">ㅏ</div><div class="kb-key f-ring active-course">ㅣ</div></div><div class="kb-row"><div class="kb-key f-pinky">ㅋ</div><div class="kb-key f-ring">ㅌ</div><div class="kb-key f-middle">ㅊ</div><div class="kb-key f-index-l">ㅍ</div><div class="kb-key f-index-l">ㅠ</div><div class="kb-key f-index-r">ㅜ</div><div class="kb-key f-middle">ㅡ</div></div></div>
+      <button id="btn-toggle-kb" type="button" title="하단 자판 가이드를 접어 하늘을 더 넓게 봅니다">⌨️ 자판 숨기기</button>
+    </div>
+
+    <!-- 안내 토스트 -->
+    <div id="toast-banner">저장되었습니다!</div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Firebase Firestore 실시간 순위표 설정 및 연동 모듈
+     * ============================================================================
+     */
+    const firebaseConfig = {
+      apiKey: "AIzaSyD_8GRhoggFLrWF3vQcDKSuvU-fudAd81U",
+      authDomain: "guiyomi-hangul-rain.firebaseapp.com",
+      projectId: "guiyomi-hangul-rain",
+      storageBucket: "guiyomi-hangul-rain.firebasestorage.app",
+      messagingSenderId: "555145492445",
+      appId: "1:555145492445:web:0ef0ed3a299955907fa834",
+      measurementId: "G-YEJDHN736D"
+    };
+
+    let db = null;
+    let isFirebaseReady = false;
+
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        isFirebaseReady = true;
+      }
+    } catch (err) {
+      console.warn('Firebase 초기화 실패(로컬 백업 모드로 동작):', err);
+    }
+
+    const LOCAL_RANK_KEY = 'gwiyomi_local_rankings_v2';
+    let cachedRankings = [];
+    let currentRankFilter = 'ALL';
+
+    function formatDateShort(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${mm}/${dd}`;
+    }
+
+    // 게임 종료/클리어 시 Firestore + localStorage 동시 기록 저장
+    async function saveScoreRecord(record) {
+      if (!record || record.score <= 0) return;
+
+      // 1) 로컬 백업 저장
+      try {
+        const localList = JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || '[]');
+        localList.push(record);
+        localList.sort((a, b) => b.score - a.score);
+        localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(localList.slice(0, 100)));
+      } catch (e) {
+        console.warn('로컬 순위 저장 오류:', e);
+      }
+
+      // 2) Firebase Firestore 실시간 클라우드 저장
+      if (isFirebaseReady && db) {
+        try {
+          await db.collection('rankings').add({
+            name: record.name,
+            score: record.score,
+            mode: record.mode,
+            course: record.course,
+            targetCount: record.targetCount,
+            stage: record.stage,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            clientTs: record.clientTs
+          });
+        } catch (err) {
+          console.warn('Firestore 저장 오류(로컬에는 저장됨):', err);
+        }
+      }
+    }
+
+    // Firestore에서 최신 순위 불러오기 (실패 시 로컬 데이터 폴백)
+    async function loadRankings() {
+      const statusPill = document.getElementById('rank-sync-status');
+      let list = [];
+
+      if (isFirebaseReady && db) {
+        try {
+          statusPill.textContent = '🌐 지인 통합 순위표 불러오는 중...';
+          const snap = await db.collection('rankings')
+            .orderBy('score', 'desc')
+            .limit(60)
+            .get();
+
+          snap.forEach(doc => {
+            const data = doc.data();
+            list.push({
+              name: data.name || '귀요미',
+              score: Number(data.score || 0),
+              mode: data.mode || 'POSITION',
+              course: data.course || '기본자리',
+              targetCount: data.targetCount || 28,
+              stage: data.stage || 1,
+              clientTs: data.clientTs || (data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : Date.now())
+            });
+          });
+          statusPill.textContent = '🟢 실시간 지인 통합 순위표 연결됨';
+        } catch (err) {
+          console.warn('Firestore 조회 오류, 로컬 백업 사용:', err);
+          statusPill.textContent = '🟡 오프라인/로컬 순위표 표시 중';
+          list = JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || '[]');
+        }
+      } else {
+        statusPill.textContent = '🟡 로컬 브라우저 순위표 표시 중';
+        list = JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || '[]');
+      }
+
+      list.sort((a, b) => b.score - a.score);
+      cachedRankings = list;
+      renderRankingTable();
+    }
+
+    function renderRankingTable() {
+      const tbody = document.getElementById('rank-tbody');
+      const filtered = cachedRankings.filter(item => {
+        if (currentRankFilter === 'ALL') return true;
+        return item.mode === currentRankFilter;
+      }).slice(0, 50);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:28px; color:#888;">아직 등록된 순위 기록이 없습니다. 첫 번째 주인공이 되어보세요!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const rankNum = idx + 1;
+        const medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `${rankNum}위`;
+        const modeLabel = item.mode === 'POSITION' ? '자리' : '단어';
+        const safeName = String(item.name).replace(/[<>&"]/g, '');
+        const safeCourse = String(item.course).replace(/[<>&"]/g, '');
+        return `
+          <tr>
+            <td>${medal}</td>
+            <td style="color:#d81b60; font-weight:bold;">${safeName}</td>
+            <td style="font-weight:bold;">${Number(item.score).toLocaleString()}점</td>
+            <td>[${modeLabel}] ${safeCourse}</td>
+            <td>${item.targetCount}개 / ${item.stage}단계</td>
+            <td style="color:#7d6e8c;">${formatDateShort(item.clientTs)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportRankingsToCSV() {
+      if (!cachedRankings.length) {
+        showToast('내보낼 순위 기록이 없습니다.');
+        return;
+      }
+      const header = ['순위', '이름', '점수', '모드', '코스', '목표개수', '도달단계', '날짜'];
+      const rows = cachedRankings.map((r, i) => [
+        i + 1,
+        `"${String(r.name).replace(/"/g, '""')}"`,
+        r.score,
+        r.mode === 'POSITION' ? '자리연습' : '단어연습',
+        `"${String(r.course).replace(/"/g, '""')}"`,
+        r.targetCount,
+        `${r.stage}단계`,
+        formatDateShort(r.clientTs)
+      ]);
+      const csvContent = '\uFEFF' + [header.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `귀요미_한글산성비_순위표_${formatDateShort(Date.now()).replace('/', '')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 엑셀(CSV) 파일이 저장되었습니다!');
+    }
+
+    /**
+     * ============================================================================
+     * 2. 사운드 매니저 (Web Audio API 효과음 + 경쾌한 아케이드 BGM + MP3 지원)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmEnabled = true;
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.customAudio = null;
+        this.usingCustomAudio = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, volume = 0.18, slideTo = null, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      // BGM 전용 부드러운 오르골/신스 음색 재생
+      playBgmNote(freq, type = 'triangle', duration = 0.22, volume = 0.055) {
+        if (!this.bgmEnabled || !freq) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      startBgm() {
+        if (!this.bgmEnabled) return;
+        this.init();
+
+        if (this.usingCustomAudio && this.customAudio) {
+          this.bgmPlaying = true;
+          this.customAudio.play().catch(() => {});
+          return;
+        }
+
+        if (this.bgmPlaying) return;
+        this.bgmPlaying = true;
+
+        // 귀엽고 통통 튀는 C장조 파스텔 아케이드 루프 (32스텝)
+        const melody = [
+          523.25, 0, 659.25, 783.99,  880.00, 0, 783.99, 659.25,
+          587.33, 0, 698.46, 880.00,  783.99, 0, 659.25, 0,
+          523.25, 0, 659.25, 783.99,  1046.50, 0, 987.77, 880.00,
+          783.99, 659.25, 587.33, 659.25, 523.25, 0, 0, 0
+        ];
+        const bass = [
+          261.63, 0, 392.00, 0,  220.00, 0, 329.63, 0,
+          174.61, 0, 261.63, 0,  196.00, 0, 293.66, 0,
+          261.63, 0, 392.00, 0,  220.00, 0, 329.63, 0,
+          174.61, 0, 196.00, 0,  261.63, 0, 261.63, 0
+        ];
+
+        const tick = () => {
+          if (!this.bgmPlaying || !this.bgmEnabled || this.usingCustomAudio) return;
+          const idx = this.bgmStep % melody.length;
+          if (melody[idx]) this.playBgmNote(melody[idx], 'triangle', 0.24, 0.06);
+          if (bass[idx]) this.playBgmNote(bass[idx], 'sine', 0.26, 0.05);
+          this.bgmStep++;
+          this.bgmTimer = setTimeout(tick, 220);
+        };
+        tick();
+      }
+
+      stopBgm() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) {
+          clearTimeout(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        if (this.customAudio) {
+          this.customAudio.pause();
+        }
+      }
+
+      setCustomAudioFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (this.customAudio) {
+          this.customAudio.pause();
+        }
+        this.customAudio = new Audio(url);
+        this.customAudio.loop = true;
+        this.customAudio.volume = 0.45;
+        this.usingCustomAudio = true;
+        this.bgmEnabled = true;
+
+        const btnBgm = document.getElementById('btn-bgm');
+        if (btnBgm) {
+          btnBgm.textContent = '🎵 BGM';
+          btnBgm.classList.remove('off');
+        }
+        this.stopBgm();
+        this.startBgm();
+      }
+
+      hit() {
+        this.playTone(523.25, 'triangle', 0.11, 0.22, 783.99);
+      }
+
+      typo() {
+        this.playTone(210, 'sawtooth', 0.12, 0.12, 160);
+      }
+
+      chance() {
+        this.playTone(587.33, 'sine', 0.15, 0.2, null, 0);
+        this.playTone(739.99, 'sine', 0.15, 0.2, null, 0.07);
+        this.playTone(880.00, 'sine', 0.25, 0.22, null, 0.14);
+        this.playTone(1174.66, 'triangle', 0.35, 0.2, null, 0.21);
+      }
+
+      cloudLost() {
+        this.playTone(320, 'sine', 0.25, 0.25, 130);
+      }
+
+      gameOver() {
+        this.playTone(440, 'triangle', 0.22, 0.22, 392, 0);
+        this.playTone(392, 'triangle', 0.22, 0.22, 349.23, 0.2);
+        this.playTone(349.23, 'triangle', 0.25, 0.22, 293.66, 0.4);
+        this.playTone(261.63, 'sawtooth', 0.5, 0.15, 130.81, 0.62);
+      }
+
+      stageClear() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, idx) => {
+          this.playTone(f, 'triangle', 0.22, 0.22, null, idx * 0.1);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 3. 한글 자모 분해 검증기 & 누적 커리큘럼 (대폭 확충된 단어 풀)
+     * ============================================================================
+     */
+    const CHOSEONG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const JUNGSEONG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+    const JONGSEONG_LIST = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+    const COMPOUND_VOWELS = {
+      'ㅘ': ['ㅗ', 'ㅏ'],
+      'ㅙ': ['ㅗ', 'ㅐ'],
+      'ㅚ': ['ㅗ', 'ㅣ'],
+      'ㅝ': ['ㅜ', 'ㅓ'],
+      'ㅞ': ['ㅜ', 'ㅔ'],
+      'ㅟ': ['ㅜ', 'ㅣ'],
+      'ㅢ': ['ㅡ', 'ㅣ']
+    };
+
+    const COMPOUND_FINALS = {
+      'ㄳ': ['ㄱ', 'ㅅ'],
+      'ㄵ': ['ㄴ', 'ㅈ'],
+      'ㄶ': ['ㄴ', 'ㅎ'],
+      'ㄺ': ['ㄹ', 'ㄱ'],
+      'ㄻ': ['ㄹ', 'ㅁ'],
+      'ㄼ': ['ㄹ', 'ㅂ'],
+      'ㄽ': ['ㄹ', 'ㅅ'],
+      'ㄾ': ['ㄹ', 'ㅌ'],
+      'ㄿ': ['ㄹ', 'ㅍ'],
+      'ㅀ': ['ㄹ', 'ㅎ'],
+      'ㅄ': ['ㅂ', 'ㅅ']
+    };
+
+    // 한글 문자열을 기본 자모 배열로 완전 분해
+    function decomposeHangulToJamos(str) {
+      const result = [];
+      for (const ch of str) {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const cho = CHOSEONG_LIST[Math.floor(offset / 588)];
+          const jung = JUNGSEONG_LIST[Math.floor((offset % 588) / 28)];
+          const jong = JONGSEONG_LIST[offset % 28];
+
+          result.push(cho);
+          if (COMPOUND_VOWELS[jung]) result.push(...COMPOUND_VOWELS[jung]);
+          else result.push(jung);
+
+          if (jong) {
+            if (COMPOUND_FINALS[jong]) result.push(...COMPOUND_FINALS[jong]);
+            else result.push(jong);
+          }
+        } else if (ch !== ' ') {
+          result.push(ch);
+        }
+      }
+      return result;
+    }
+
+    // 주어진 단어가 허용된 자모 집합만으로 구성되어 있는지 검증
+    function isWordAllowedForJamos(word, allowedSet) {
+      const jamos = decomposeHangulToJamos(word);
+      return jamos.length > 0 && jamos.every(j => allowedSet.has(j));
+    }
+
+    const KEY_MAP = {
+      KeyQ: { normal: 'ㅂ', shift: 'ㅃ' },
+      KeyW: { normal: 'ㅈ', shift: 'ㅉ' },
+      KeyE: { normal: 'ㄷ', shift: 'ㄸ' },
+      KeyR: { normal: 'ㄱ', shift: 'ㄲ' },
+      KeyT: { normal: 'ㅅ', shift: 'ㅆ' },
+      KeyY: { normal: 'ㅛ', shift: 'ㅛ' },
+      KeyU: { normal: 'ㅕ', shift: 'ㅕ' },
+      KeyI: { normal: 'ㅑ', shift: 'ㅑ' },
+      KeyO: { normal: 'ㅐ', shift: 'ㅒ' },
+      KeyP: { normal: 'ㅔ', shift: 'ㅖ' },
+      KeyA: { normal: 'ㅁ', shift: 'ㅁ' },
+      KeyS: { normal: 'ㄴ', shift: 'ㄴ' },
+      KeyD: { normal: 'ㅇ', shift: 'ㅇ' },
+      KeyF: { normal: 'ㄹ', shift: 'ㄹ' },
+      KeyG: { normal: 'ㅎ', shift: 'ㅎ' },
+      KeyH: { normal: 'ㅗ', shift: 'ㅗ' },
+      KeyJ: { normal: 'ㅓ', shift: 'ㅓ' },
+      KeyK: { normal: 'ㅏ', shift: 'ㅏ' },
+      KeyL: { normal: 'ㅣ', shift: 'ㅣ' },
+      KeyZ: { normal: 'ㅋ', shift: 'ㅋ' },
+      KeyX: { normal: 'ㅌ', shift: 'ㅌ' },
+      KeyC: { normal: 'ㅊ', shift: 'ㅊ' },
+      KeyV: { normal: 'ㅍ', shift: 'ㅍ' },
+      KeyB: { normal: 'ㅠ', shift: 'ㅠ' },
+      KeyN: { normal: 'ㅜ', shift: 'ㅜ' },
+      KeyM: { normal: 'ㅡ', shift: 'ㅡ' }
+    };
+
+    const KEYBOARD_ROWS = [
+      [
+        { code: 'KeyQ', label: 'ㅂ', shift: 'ㅃ', finger: 'f-pinky' },
+        { code: 'KeyW', label: 'ㅈ', shift: 'ㅉ', finger: 'f-ring' },
+        { code: 'KeyE', label: 'ㄷ', shift: 'ㄸ', finger: 'f-middle' },
+        { code: 'KeyR', label: 'ㄱ', shift: 'ㄲ', finger: 'f-index-l' },
+        { code: 'KeyT', label: 'ㅅ', shift: 'ㅆ', finger: 'f-index-l' },
+        { code: 'KeyY', label: 'ㅛ', finger: 'f-index-r' },
+        { code: 'KeyU', label: 'ㅕ', finger: 'f-index-r' },
+        { code: 'KeyI', label: 'ㅑ', finger: 'f-middle' },
+        { code: 'KeyO', label: 'ㅐ', finger: 'f-ring' },
+        { code: 'KeyP', label: 'ㅔ', finger: 'f-pinky' }
+      ],
+      [
+        { code: 'KeyA', label: 'ㅁ', finger: 'f-pinky' },
+        { code: 'KeyS', label: 'ㄴ', finger: 'f-ring' },
+        { code: 'KeyD', label: 'ㅇ', finger: 'f-middle' },
+        { code: 'KeyF', label: 'ㄹ', home: true, finger: 'f-index-l' },
+        { code: 'KeyG', label: 'ㅎ', finger: 'f-index-l' },
+        { code: 'KeyH', label: 'ㅗ', finger: 'f-index-r' },
+        { code: 'KeyJ', label: 'ㅓ', home: true, finger: 'f-index-r' },
+        { code: 'KeyK', label: 'ㅏ', finger: 'f-middle' },
+        { code: 'KeyL', label: 'ㅣ', finger: 'f-ring' }
+      ],
+      [
+        { code: 'KeyZ', label: 'ㅋ', finger: 'f-pinky' },
+        { code: 'KeyX', label: 'ㅌ', finger: 'f-ring' },
+        { code: 'KeyC', label: 'ㅊ', finger: 'f-middle' },
+        { code: 'KeyV', label: 'ㅍ', finger: 'f-index-l' },
+        { code: 'KeyB', label: 'ㅠ', finger: 'f-index-l' },
+        { code: 'KeyN', label: 'ㅜ', finger: 'f-index-r' },
+        { code: 'KeyM', label: 'ㅡ', finger: 'f-middle' }
+      ]
+    ];
+
+    // 누적 자모 집합 정의
+    const JAMOS_L1 = ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅎ', 'ㅗ', 'ㅓ', 'ㅏ', 'ㅣ'];
+    const JAMOS_L2 = [...JAMOS_L1, 'ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅛ', 'ㅕ', 'ㅑ', 'ㅐ', 'ㅔ', 'ㅒ', 'ㅖ'];
+    const JAMOS_L3 = [...JAMOS_L2, 'ㅋ', 'ㅌ', 'ㅊ', 'ㅍ', 'ㅠ', 'ㅜ', 'ㅡ'];
+    const JAMOS_L4 = [...JAMOS_L3, 'ㅃ', 'ㅉ', 'ㄸ', 'ㄲ', 'ㅆ'];
+
+    // 1) 자리연습 모드 (누적 커리큘럼)
+    const POSITION_COURSES = [
+      {
+        id: 0,
+        title: '🌱 1단계: 기본자리',
+        shortName: '기본자리',
+        desc: 'ㅁ ㄴ ㅇ ㄹ ㅎ ㅗ ㅓ ㅏ ㅣ',
+        items: JAMOS_L1,
+        activeKeys: JAMOS_L1
+      },
+      {
+        id: 1,
+        title: '🌿 2단계: 윗자리 누적',
+        shortName: '윗자리 누적',
+        desc: '기본자리 + ㅂ ㅈ ㄷ ㄱ ㅅ ㅛ ㅕ ㅑ ㅐ ㅔ',
+        items: JAMOS_L2,
+        activeKeys: JAMOS_L2
+      },
+      {
+        id: 2,
+        title: '🍀 3단계: 아랫자리 누적',
+        shortName: '아랫자리 누적',
+        desc: '기본·윗자리 + ㅋ ㅌ ㅊ ㅍ ㅠ ㅜ ㅡ',
+        items: JAMOS_L3,
+        activeKeys: JAMOS_L3
+      },
+      {
+        id: 3,
+        title: '🌟 4단계: 종합 + 쌍자음',
+        shortName: '종합+쌍자음',
+        desc: '모든 자판 + ㅃ ㅉ ㄸ ㄲ ㅆ',
+        items: JAMOS_L4,
+        activeKeys: JAMOS_L4
+      }
+    ];
+
+    // 대폭 확충된 각 단계별 풍부한 단어 후보군 (자모 분해 검증기를 통과한 단어만 자동 채택)
+    const RAW_WORDS_L1 = [
+      '어머니', '아기', '오리', '나라', '하늘', '마음', '나비', '소리', '마을', '아이',
+      '오이', '이마', '호랑이', '미소', '놀이', '할머니', '아리랑', '나이', '머리', '하나',
+      '어린이', '이모', '사랑', '사람', '하마', '미리', '노을', '알림', '이리', '마리',
+      '호미', '아마', '어미', '아리', '오라', '모아', '나라님', '하모니', '어머나', '미아',
+      '아리아', '마라', '라임', '이놈', '모임', '알람', '엄마', '얼마', '열매', '할아범',
+      '안마', '인형', '말씀', '바람', '이름', '아름', '마늘', '한마리', '어림', '일어',
+      '인사', '온몸', '오른', '말미', '아닌', '오랜', '이른', '알맹이', '하얀', '마음씨',
+      '노랑', '사랑니', '아리마', '어른', '이론', '마론', '오랑이', '호밀', '한알', '미인',
+      '노인', '말린', '하인', '아일', '모란', '이맘', '어망', '오망', '하랑', '아랑',
+      '미랑', '노랑이', '파랑', '하늘이', '마음이', '소리함', '놀이방', '모래알', '호랑나비'
+    ];
+
+    const RAW_WORDS_L2 = [
+      '바다', '사과', '구름', '별빛', '무지개', '다람쥐', '소나무', '개구리', '자동차', '가족',
+      '행복', '기차', '동화', '편지', '고양이', '강아지', '새벽', '여름', '겨울', '저녁',
+      '선생님', '교실', '도토리', '해바라기', '거북이', '병아리', '비행기', '시계', '노래방', '별자리',
+      '가방', '달빛', '햇빛', '봄바람', '가을비', '소나기', '장미', '나팔꽃', '민들레', '진달래',
+      '개나리', '벚꽃', '단풍잎', '솔방울', '도화지', '색연필', '지우개', '공책', '연필', '필통',
+      '책상', '의자', '칠판', '운동장', '미끄럼틀', '그네', '시소', '모래성', '조개껍질', '갈매기',
+      '등대', '고래', '돌고래', '상어', '해파리', '불가사리', '바닷가', '모래사장', '파도', '물결',
+      '샘물', '시냇물', '강물', '호수', '연못', '개울가', '산책길', '오솔길', '돌담길', '기찻길',
+      '신호등', '횡단보도', '버스', '지하철', '자전거', '배낭', '지도', '나침반', '망원경', '카메라',
+      '사진기', '앨범', '일기장', '달력', '시계탑', '종소리', '노랫소리', '웃음소리', '발자국', '손가락',
+      '발가락', '눈동자', '속눈썹', '보조개', '미소녀', '소년', '형제', '자매', '남매', '부모님',
+      '할아버지', '외할머니', '이모부', '삼촌', '사촌', '친구들', '이웃', '손님', '요리사', '화가',
+      '가수', '배우', '의사', '간호사', '소방관', '경찰관', '우체부', '농부', '어부', '선장',
+      '보물섬', '왕자님', '공주님', '요정', '마법사', '도깨비', '산신령', '선녀', '나무꾼', '흥부',
+      '놀부', '심청이', '콩쥐', '팥쥐', '장화', '홍련', '백설공주', '신데렐라', '인어공주', '피노키오'
+    ];
+
+    const RAW_WORDS_L3 = [
+      '코끼리', '토끼', '친구', '포도', '우주', '구름빵', '지우개', '컴퓨터', '스케치북', '초콜릿',
+      '우유', '솜사탕', '달팽이', '바람개비', '도서관', '놀이공원', '크레파스', '피아노', '타자기', '우주선',
+      '하모니카', '치즈케이크', '파인애플', '코알라', '푸른하늘', '수박', '참외', '복숭아', '자두', '살구',
+      '앵두', '체리', '블루베리', '키위', '망고', '바나나', '오렌지', '귤', '한라봉', '레몬',
+      '토마토', '감자', '고구마', '옥수수', '당근', '양파', '마늘', '배추', '무', '시금치',
+      '브로콜리', '파프리카', '버섯', '호박', '가지', '콩나물', '두부', '김치', '비빔밥', '불고기',
+      '갈비탕', '삼계탕', '칼국수', '수제비', '만두', '김밥', '라면', '우동', '카레', '돈가스',
+      '햄버거', '피자', '스파게티', '샌드위치', '샐러드', '아이스크림', '푸딩', '쿠키', '도넛', '마카롱',
+      '카스테라', '식빵', '크로와상', '바게트', '주스', '녹차', '홍차', '코코아', '탄산수', '생수',
+      '타조', '기린', '얼룩말', '하마', '코뿔소', '사자', '호랑이', '표범', '치타', '늑대',
+      '여우', '너구리', '오소리', '수달', '물개', '펭귄', '북극곰', '판다', '원숭이', '침팬지',
+      '고릴라', '캥거루', '다람쥐', '청설모', '고슴도치', '박쥐', '부엉이', '올빼미', '독수리', '참새',
+      '제비', '비둘기', '까마귀', '학', '백로', '두루미', '공작새', '앵무새', '카나리아', '플라밍고',
+      '무당벌레', '메뚜기', '여치', '귀뚜라미', '잠자리', '매미', '반딧불이', '꿀벌', '호박벌', '장수풍뎅이',
+      '사슴벌레', '하늘소', '지렁이', '거미', '전갈', '우산', '장갑', '목도리', '모자', '양말',
+      '운동화', '구두', '슬리퍼', '장화', '티셔츠', '바지', '치마', '원피스', '코트', '패딩'
+    ];
+
+    const RAW_WORDS_L4 = [
+      '뽀뽀', '찌개', '뚜껑', '까치', '썰매', '떡볶이', '예쁜꿈', '따뜻한', '씩씩한', '반짝반짝',
+      '알록달록', '귀요미', '꽃밭', '햇살', '별똥별', '꿈나라', '토끼풀', '쌍둥이', '코끼리코', '아빠미소',
+      '엄마사랑', '방긋방긋', '무지개빛', '달콤한꿈', '행복한날', '최고의날', '딸기우유', '쪼꼬미', '빵집', '꽃집',
+      '떡집', '쌀밥', '보리쌀', '찹쌀떡', '인절미', '송편', '꿀떡', '가래떡', '시루떡', '백설기',
+      '된장찌개', '김치찌개', '부대찌개', '순두부찌개', '청국장', '짜장면', '짬뽕', '탕수육', '볶음밥', '군만두',
+      '찐빵', '호빵', '붕어빵', '잉어빵', '국화빵', '계란빵', '호떡', '꿀호떡', '씨앗호떡', '꽈배기',
+      '솜씨', '말씨', '글씨', '마음씨', '날씨', '불씨', '씨앗', '꽃씨', '수박씨', '참외씨',
+      '까마귀', '까투리', '꿩', '뻐꾸기', '꾀꼬리', '딱따구리', '꼬마', '꼬맹이', '귀염둥이', '개구쟁이',
+      '장난꾸러기', '욕심꾸러기', '잠꾸러기', '울보', '웃음보', '먹보', '뚱보', '꾀보', '멋쟁이', '예쁜이',
+      '깜찍이', '새싹', '떡잎', '꽃잎', '나뭇잎', '솔잎', '풀잎', '잎사귀', '뿌리', '줄기',
+      '열매', '씨방', '꽃봉오리', '민들레꽃', '해바라기꽃', '장미꽃', '튤립', '수선화', '백합', '국화꽃',
+      '코스모스', '봉선화', '채송화', '나팔꽃', '무궁화', '동백꽃', '매화꽃', '살구꽃', '복숭아꽃', '배꽃',
+      '사과꽃', '감꽃', '호박꽃', '가지꽃', '오이꽃', '들꽃', '산꽃', '꽃다발', '꽃바구니', '화분',
+      '물뿌리개', '삽', '호미', '괭이', '낫', '도끼', '톱', '망치', '못', '나사',
+      '드라이버', '스패너', '펜치', '가위', '풀', '테이프', '자', '각도기', '컴퍼스', '삼각자',
+      '삐약삐약', '멍멍이', '야옹이', '음메', '꿀꿀이', '개굴개굴', '짹짹이', '꼬꼬댁', '뻐꾹뻐꾹', '맴맴'
+    ];
+
+    // 자모 분해 규칙을 엄격히 통과한 누적 단어 풀 생성
+    const ALLOWED_SET_L1 = new Set(JAMOS_L1);
+    const ALLOWED_SET_L2 = new Set(JAMOS_L2);
+    const ALLOWED_SET_L3 = new Set(JAMOS_L3);
+    const ALLOWED_SET_L4 = new Set(JAMOS_L4);
+
+    const WORDS_L1 = Array.from(new Set(RAW_WORDS_L1.filter(w => isWordAllowedForJamos(w, ALLOWED_SET_L1))));
+    const WORDS_L2 = Array.from(new Set([...WORDS_L1, ...RAW_WORDS_L2.filter(w => isWordAllowedForJamos(w, ALLOWED_SET_L2))]));
+    const WORDS_L3 = Array.from(new Set([...WORDS_L2, ...RAW_WORDS_L3.filter(w => isWordAllowedForJamos(w, ALLOWED_SET_L3))]));
+    const WORDS_L4 = Array.from(new Set([...WORDS_L3, ...RAW_WORDS_L4.filter(w => isWordAllowedForJamos(w, ALLOWED_SET_L4))]));
+
+    // 2) 단어연습 모드 (누적 커리큘럼)
+    const WORD_COURSES = [
+      {
+        id: 0,
+        title: '🌱 1단계: 기본자리 낱말',
+        shortName: '기본자리 낱말',
+        desc: `기본자리 자모만으로 구성된 낱말 (${WORDS_L1.length}단어)`,
+        items: WORDS_L1,
+        activeKeys: JAMOS_L1
+      },
+      {
+        id: 1,
+        title: '🌿 2단계: 윗자리 누적 낱말',
+        shortName: '윗자리 누적 낱말',
+        desc: `1단계 + 윗자리 자모 포함 낱말 (${WORDS_L2.length}단어)`,
+        items: WORDS_L2,
+        activeKeys: JAMOS_L2
+      },
+      {
+        id: 2,
+        title: '🍀 3단계: 아랫자리 누적 낱말',
+        shortName: '아랫자리 누적 낱말',
+        desc: `1~2단계 + 아랫자리·받침 포함 낱말 (${WORDS_L3.length}단어)`,
+        items: WORDS_L3,
+        activeKeys: JAMOS_L3
+      },
+      {
+        id: 3,
+        title: '🌟 4단계: 종합·쌍자음 낱말',
+        shortName: '종합·쌍자음 낱말',
+        desc: `전 자판 + 쌍자음(ㄲ,ㄸ,ㅃ,ㅆ,ㅉ) 종합 (${WORDS_L4.length}단어)`,
+        items: WORDS_L4,
+        activeKeys: JAMOS_L4
+      }
+    ];
+
+    // 난이도 1~5단계 속도 및 스폰 간격 설정 (목표 개수는 사용자 선택값 반영)
+    const STAGE_SPEED_CONFIG = {
+      POSITION: {
+        1: { spawnInterval: 1500, minSpeed: 58,  maxSpeed: 84,  maxOnScreen: 6,  chanceRate: 0.14 },
+        2: { spawnInterval: 1200, minSpeed: 78,  maxSpeed: 108, maxOnScreen: 8,  chanceRate: 0.15 },
+        3: { spawnInterval: 950,  minSpeed: 98,  maxSpeed: 135, maxOnScreen: 10, chanceRate: 0.17 },
+        4: { spawnInterval: 740,  minSpeed: 122, maxSpeed: 165, maxOnScreen: 13, chanceRate: 0.18 },
+        5: { spawnInterval: 450,  minSpeed: 150, maxSpeed: 210, maxOnScreen: 19, chanceRate: 0.20 }
+      },
+      WORD: {
+        1: { spawnInterval: 2450, minSpeed: 38,  maxSpeed: 52,  maxOnScreen: 5,  chanceRate: 0.16 },
+        2: { spawnInterval: 2050, minSpeed: 48,  maxSpeed: 66,  maxOnScreen: 6,  chanceRate: 0.17 },
+        3: { spawnInterval: 1700, minSpeed: 60,  maxSpeed: 80,  maxOnScreen: 7,  chanceRate: 0.18 },
+        4: { spawnInterval: 1400, minSpeed: 72,  maxSpeed: 96,  maxOnScreen: 9,  chanceRate: 0.19 },
+        5: { spawnInterval: 960,  minSpeed: 90,  maxSpeed: 125, maxOnScreen: 12, chanceRate: 0.22 }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 4. 게임 상태 및 DOM 요소 참조
+     * ============================================================================
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const MAX_CLOUDS = 5;
+
+    const savedPlayerName = localStorage.getItem('gwiyomi_player_name') || '귀요미';
+
+    const state = {
+      screen: 'START', // 'START' | 'PLAYING' | 'PAUSED' | 'STAGE_CLEAR' | 'GAME_OVER' | 'FALLING'
+      mode: 'POSITION', // 'POSITION' | 'WORD'
+      playerName: savedPlayerName,
+      courseId: 0,
+      stage: 1,
+      targetCount: 28,
+      score: 0,
+      clearedCount: 0,
+      lastSpawnedText: '',
+
+      clouds: Array(MAX_CLOUDS).fill(true),
+      cloudAnim: Array(MAX_CLOUDS).fill(1),
+
+      gwiyomi: {
+        x: 0,
+        y: 0,
+        targetX: 0,
+        vy: 0,
+        bouncePhase: 0,
+        happyTimer: 0,
+        shockTimer: 0,
+        falling: false,
+        rotation: 0
+      },
+
+      drops: [],
+      spawnTimer: 0,
+      freezeTimer: 0,
+      lightningFlash: 0,
+
+      bgClouds: [],
+      particles: [],
+      beams: [],
+      floatingTexts: [],
+
+      gameOverChoice: 0,
+      recordSavedThisRound: false
+    };
+
+    // DOM 요소
+    const hudPlayerName = document.getElementById('hud-player-name');
+    const startPlayerName = document.getElementById('start-player-name');
+    const goPlayerName = document.getElementById('go-player-name');
+
+    const hudMode = document.getElementById('hud-mode');
+    const hudStage = document.getElementById('hud-stage');
+    const hudCourse = document.getElementById('hud-course');
+    const hudTargetSelect = document.getElementById('hud-target-select');
+    const hudProgressFill = document.getElementById('hud-progress-fill');
+    const hudProgressText = document.getElementById('hud-progress-text');
+    const hudScore = document.getElementById('hud-score');
+    const chanceBanner = document.getElementById('chance-banner');
+    const toastBanner = document.getElementById('toast-banner');
+
+    const wordInputBar = document.getElementById('word-input-bar');
+    const wordInput = document.getElementById('word-input');
+
+    const startOverlay = document.getElementById('start-overlay');
+    const stageClearOverlay = document.getElementById('stageclear-overlay');
+    const gameOverOverlay = document.getElementById('gameover-overlay');
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const rankOverlay = document.getElementById('rank-overlay');
+
+    // 이름 입력칸 3곳(시작 모달, 상단 바, 게임오버 모달) 실시간 동기화
+    function syncPlayerNameInputs(newName, sourceEl = null) {
+      const cleaned = newName.trim().slice(0, 10);
+      state.playerName = cleaned || '귀요미';
+      localStorage.setItem('gwiyomi_player_name', state.playerName);
+      if (sourceEl !== hudPlayerName) hudPlayerName.value = newName;
+      if (sourceEl !== startPlayerName) startPlayerName.value = newName;
+      if (sourceEl !== goPlayerName) goPlayerName.value = newName;
+    }
+
+    [hudPlayerName, startPlayerName, goPlayerName].forEach(inp => {
+      inp.value = state.playerName;
+      inp.addEventListener('input', (e) => {
+        syncPlayerNameInputs(e.target.value, e.target);
+      });
+      inp.addEventListener('blur', (e) => {
+        if (!e.target.value.trim()) {
+          syncPlayerNameInputs('귀요미');
+        }
+      });
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 2600);
+    }
+
+    function getActiveCourses() {
+      return state.mode === 'POSITION' ? POSITION_COURSES : WORD_COURSES;
+    }
+
+    function getCurrentStageConfig() {
+      const table = STAGE_SPEED_CONFIG[state.mode];
+      return table[state.stage] || table[5];
+    }
+
+    /**
+     * ============================================================================
+     * 5. 코스 카드 렌더링 & 가상 키보드 가이드
+     * ============================================================================
+     */
+    function renderCourseCards() {
+      const grid = document.getElementById('course-grid');
+      const courses = getActiveCourses();
+      const titleEl = document.getElementById('course-section-title');
+      const hintEl = document.getElementById('course-section-hint');
+
+      if (state.mode === 'POSITION') {
+        titleEl.textContent = '1. 연습할 자리 코스 선택 (누적 진행)';
+        hintEl.textContent = '※ 한/영 키 상관없이 자판 1번만 누르면 지워져요!';
+      } else {
+        titleEl.textContent = '1. 단계별 단어 코스 선택 (누적 진행)';
+        hintEl.textContent = '※ 이전 단계 자리의 낱말도 함께 출제됩니다!';
+      }
+
+      grid.innerHTML = '';
+      courses.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'select-card' + (c.id === state.courseId ? ' selected' : '');
+        btn.dataset.course = c.id;
+        btn.innerHTML = `
+          <span class="c-title">${c.title}</span>
+          <span class="c-keys">${c.desc}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.courseId = c.id;
+          renderCourseCards();
+          updateKeyboardCourseHighlight();
+          updateHUD();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    const keyElements = {};
+
+    function buildKeyboardGuide() {
+      const container = document.getElementById('keyboard-guide');
+      container.innerHTML = '';
+
+      KEYBOARD_ROWS.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kb-row';
+
+        row.forEach(k => {
+          const keyDiv = document.createElement('div');
+          keyDiv.className = `kb-key ${k.finger}`;
+          if (k.home) keyDiv.classList.add('home-key');
+          keyDiv.textContent = k.label;
+
+          if (k.shift) {
+            const sub = document.createElement('span');
+            sub.className = 'sub-shift';
+            sub.textContent = k.shift;
+            keyDiv.appendChild(sub);
+          }
+
+          rowDiv.appendChild(keyDiv);
+          keyElements[k.code] = keyDiv;
+        });
+
+        container.appendChild(rowDiv);
+      });
+
+      updateKeyboardCourseHighlight();
+    }
+
+    function updateKeyboardCourseHighlight() {
+      const course = getActiveCourses()[state.courseId];
+      const activeSet = new Set(course.activeKeys);
+
+      Object.entries(KEY_MAP).forEach(([code, mapping]) => {
+        const el = keyElements[code];
+        if (!el) return;
+        const isIncluded = activeSet.has(mapping.normal) || activeSet.has(mapping.shift);
+        el.classList.toggle('active-course', isIncluded);
+      });
+    }
+
+    function updateNextTargetKeyHint() {
+      Object.values(keyElements).forEach(el => el.classList.remove('target-hint'));
+
+      if (state.screen !== 'PLAYING' || state.mode !== 'POSITION' || state.drops.length === 0) {
+        return;
+      }
+
+      let lowestDrop = state.drops[0];
+      for (let i = 1; i < state.drops.length; i++) {
+        if (state.drops[i].y > lowestDrop.y) {
+          lowestDrop = state.drops[i];
+        }
+      }
+
+      for (const [code, mapping] of Object.entries(KEY_MAP)) {
+        if (mapping.normal === lowestDrop.text || mapping.shift === lowestDrop.text) {
+          if (keyElements[code]) {
+            keyElements[code].classList.add('target-hint');
+          }
+          break;
+        }
+      }
+    }
+
+    function flashKeyUI(code) {
+      const el = keyElements[code];
+      if (!el) return;
+      el.classList.add('pressed');
+      setTimeout(() => el.classList.remove('pressed'), 130);
+    }
+
+    /**
+     * ============================================================================
+     * 6. 캔버스 리사이즈 및 구름/귀요미 좌표 계산
+     * ============================================================================
+     */
+    let width = window.innerWidth;
+    let height = window.innerHeight * 0.75;
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      width = Math.max(300, rect.width);
+      height = Math.max(240, rect.height);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      updateGwiyomiTargetPosition(true);
+    }
+
+    function getCloudPlatformGeometry(index) {
+      const marginX = Math.max(70, width * 0.12);
+      const usableW = width - marginX * 2;
+      const stepX = usableW / (MAX_CLOUDS - 1);
+      const cx = marginX + stepX * index;
+      const cy = height - 54;
+      return { x: cx, y: cy };
+    }
+
+    function updateGwiyomiTargetPosition(instant = false) {
+      const activeIndices = [];
+      state.clouds.forEach((alive, idx) => {
+        if (alive) activeIndices.push(idx);
+      });
+
+      if (activeIndices.length > 0) {
+        const centerIdx = (MAX_CLOUDS - 1) / 2;
+        activeIndices.sort((a, b) => Math.abs(a - centerIdx) - Math.abs(b - centerIdx));
+        const chosenIdx = activeIndices[0];
+        const geo = getCloudPlatformGeometry(chosenIdx);
+        state.gwiyomi.targetX = geo.x;
+        if (!state.gwiyomi.falling) {
+          state.gwiyomi.y = geo.y - 44;
+        }
+        if (instant) {
+          state.gwiyomi.x = geo.x;
+        }
+      }
+    }
+
+    function initBackgroundClouds() {
+      state.bgClouds = [];
+      for (let i = 0; i < 8; i++) {
+        state.bgClouds.push({
+          x: Math.random() * width,
+          y: 40 + Math.random() * (height * 0.55),
+          scale: 0.75 + Math.random() * 0.85,
+          speed: 10 + Math.random() * 16
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. 게임 진행 로직
+     * ============================================================================
+     */
+    function hideAllOverlays() {
+      startOverlay.classList.add('hidden');
+      stageClearOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
+      rankOverlay.classList.add('hidden');
+    }
+
+    function syncInputBarVisibility() {
+      if (state.mode === 'WORD') {
+        wordInputBar.classList.remove('hidden');
+      } else {
+        wordInputBar.classList.add('hidden');
+      }
+      requestAnimationFrame(resizeCanvas);
+    }
+
+    function startGame(stageNum = state.stage, resetScore = true) {
+      sfx.init();
+      state.stage = stageNum;
+      if (resetScore) {
+        state.score = 0;
+      }
+      state.clearedCount = 0;
+      state.recordSavedThisRound = false;
+      state.clouds = Array(MAX_CLOUDS).fill(true);
+      state.cloudAnim = Array(MAX_CLOUDS).fill(1);
+      state.drops = [];
+      state.particles = [];
+      state.beams = [];
+      state.floatingTexts = [];
+      state.freezeTimer = 0;
+      state.lightningFlash = 0;
+      state.spawnTimer = 260;
+
+      state.gwiyomi.falling = false;
+      state.gwiyomi.vy = 0;
+      state.gwiyomi.rotation = 0;
+      state.gwiyomi.happyTimer = 0;
+      state.gwiyomi.shockTimer = 0;
+
+      state.screen = 'PLAYING';
+      hideAllOverlays();
+      syncInputBarVisibility();
+      updateGwiyomiTargetPosition(true);
+      updateHUD();
+      sfx.startBgm();
+
+      if (state.mode === 'WORD') {
+        wordInput.value = '';
+        setTimeout(() => wordInput.focus(), 50);
+      }
+    }
+
+    function updateHUD() {
+      const course = getActiveCourses()[state.courseId];
+
+      hudMode.textContent = state.mode === 'POSITION' ? '⌨️ 자리연습' : '📝 단어연습';
+      hudStage.textContent = `${state.stage}단계`;
+      hudCourse.textContent = course.shortName;
+      hudTargetSelect.value = String(state.targetCount);
+      hudScore.textContent = state.score.toLocaleString();
+
+      const pct = Math.min(100, Math.round((state.clearedCount / state.targetCount) * 100));
+      hudProgressFill.style.width = `${pct}%`;
+      hudProgressText.textContent = `${state.clearedCount}/${state.targetCount}`;
+    }
+
+    function addScore(points) {
+      state.score += points;
+      updateHUD();
+    }
+
+    let bannerTimeout = null;
+    function showChanceBanner(text) {
+      chanceBanner.textContent = text;
+      chanceBanner.classList.add('show');
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        chanceBanner.classList.remove('show');
+      }, 2200);
+    }
+
+    function spawnDrop() {
+      const cfg = getCurrentStageConfig();
+      if (state.drops.length >= cfg.maxOnScreen) return;
+
+      const pool = getActiveCourses()[state.courseId].items;
+      const existingTexts = new Set(state.drops.map(d => d.text));
+      // 화면 내 중복 및 직전 출제 단어 연속 중복 방지
+      let candidates = pool.filter(item => !existingTexts.has(item) && item !== state.lastSpawnedText);
+      if (candidates.length === 0) {
+        candidates = pool.filter(item => !existingTexts.has(item));
+      }
+      const source = candidates.length > 0 ? candidates : pool;
+      const text = source[Math.floor(Math.random() * source.length)];
+      state.lastSpawnedText = text;
+
+      const isChance = Math.random() < cfg.chanceRate;
+      const padding = state.mode === 'WORD' ? 110 : 68;
+      const x = padding + Math.random() * Math.max(80, width - padding * 2);
+      const speed = cfg.minSpeed + Math.random() * (cfg.maxSpeed - cfg.minSpeed);
+
+      state.drops.push({
+        text,
+        x,
+        y: -34,
+        speed,
+        isChance,
+        wobblePhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function triggerYellowChance(hitX, hitY) {
+      sfx.chance();
+      const roll = Math.random();
+
+      if (roll < 0.36) {
+        showChanceBanner('⚡ 번개 찬스! 화면의 글자가 모두 사라졌어요!');
+        state.lightningFlash = 0.65;
+        const count = state.drops.length;
+        state.drops.forEach(d => {
+          createParticles(d.x, d.y, '#ffe082', 14);
+        });
+        state.drops = [];
+        addScore(150 + count * 40);
+        addFloatingText(hitX, hitY - 24, '⚡ 싹쓸이!', '#ffb300');
+      } else if (roll < 0.70) {
+        showChanceBanner('❄️ 얼음 찬스! 4초 동안 모두 멈춥니다!');
+        state.freezeTimer = 4.0;
+        addScore(150);
+        addFloatingText(hitX, hitY - 24, '❄️ 4초 정지!', '#0288d1');
+      } else {
+        const missingIndices = [];
+        state.clouds.forEach((alive, idx) => {
+          if (!alive) missingIndices.push(idx);
+        });
+
+        if (missingIndices.length > 0) {
+          const centerIdx = (MAX_CLOUDS - 1) / 2;
+          missingIndices.sort((a, b) => Math.abs(a - centerIdx) - Math.abs(b - centerIdx));
+          const restoreIdx = missingIndices[0];
+          state.clouds[restoreIdx] = true;
+          state.cloudAnim[restoreIdx] = 0.1;
+          updateGwiyomiTargetPosition(false);
+
+          const geo = getCloudPlatformGeometry(restoreIdx);
+          createParticles(geo.x, geo.y, '#ffffff', 20);
+          showChanceBanner('☁️ 구름 복구 찬스! 구름 발판이 돌아왔어요!');
+          addScore(150);
+          addFloatingText(geo.x, geo.y - 34, '☁️ 구름 +1!', '#42a5f5');
+        } else {
+          showChanceBanner('💛 구름이 가득 차서 보너스 +300점!');
+          addScore(300);
+          addFloatingText(hitX, hitY - 24, '💛 보너스 +300!', '#f57f17');
+        }
+      }
+    }
+
+    function eliminateMatchingDrop(inputText) {
+      let targetIdx = -1;
+      let maxY = -Infinity;
+
+      for (let i = 0; i < state.drops.length; i++) {
+        if (state.drops[i].text === inputText && state.drops[i].y > maxY) {
+          maxY = state.drops[i].y;
+          targetIdx = i;
+        }
+      }
+
+      if (targetIdx === -1) return false;
+
+      const hitDrop = state.drops[targetIdx];
+      state.drops.splice(targetIdx, 1);
+
+      state.gwiyomi.happyTimer = 0.48;
+      state.beams.push({
+        x1: state.gwiyomi.x,
+        y1: state.gwiyomi.y - 20,
+        x2: hitDrop.x,
+        y2: hitDrop.y,
+        life: 0.22,
+        color: hitDrop.isChance ? '#ffd54f' : '#ff75ad'
+      });
+
+      createParticles(hitDrop.x, hitDrop.y, hitDrop.isChance ? '#ffd54f' : '#ff75ad', 16);
+
+      if (hitDrop.isChance) {
+        triggerYellowChance(hitDrop.x, hitDrop.y);
+      } else {
+        sfx.hit();
+        const wordBonus = state.mode === 'WORD' ? hitDrop.text.length * 25 : 0;
+        addScore(50 + state.stage * 10 + wordBonus);
+        addFloatingText(hitDrop.x, hitDrop.y, state.mode === 'WORD' ? '팡!' : '톡!', '#ff4d8d');
+      }
+
+      state.clearedCount++;
+      updateHUD();
+
+      if (state.clearedCount >= state.targetCount) {
+        completeStage();
+      }
+
+      return true;
+    }
+
+    function handlePositionKeyInput(typedChar, code) {
+      if (state.screen !== 'PLAYING' || state.mode !== 'POSITION') return;
+      flashKeyUI(code);
+      eliminateMatchingDrop(typedChar);
+    }
+
+    function submitWordInput() {
+      if (state.screen !== 'PLAYING' || state.mode !== 'WORD') return;
+
+      const raw = wordInput.value.trim();
+      wordInput.value = '';
+      if (!raw) return;
+
+      const matched = eliminateMatchingDrop(raw);
+      if (!matched) {
+        sfx.typo();
+        wordInput.classList.remove('shake');
+        void wordInput.offsetWidth;
+        wordInput.classList.add('shake');
+      }
+    }
+
+    function loseOneCloud(dropX) {
+      const aliveIndices = [];
+      state.clouds.forEach((alive, idx) => {
+        if (alive) aliveIndices.push(idx);
+      });
+
+      if (aliveIndices.length === 0) return;
+
+      let closestIdx = aliveIndices[0];
+      let minDist = Infinity;
+      aliveIndices.forEach(idx => {
+        const geo = getCloudPlatformGeometry(idx);
+        const dist = Math.abs(geo.x - dropX);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      state.clouds[closestIdx] = false;
+      const geo = getCloudPlatformGeometry(closestIdx);
+      createParticles(geo.x, geo.y, '#e3f2fd', 18);
+      addFloatingText(geo.x, geo.y - 28, '구름 퐁!', '#78909c');
+
+      state.gwiyomi.shockTimer = 0.75;
+      sfx.cloudLost();
+
+      const remaining = state.clouds.filter(Boolean).length;
+      if (remaining > 0) {
+        updateGwiyomiTargetPosition(false);
+      } else {
+        state.screen = 'FALLING';
+        state.gwiyomi.falling = true;
+        state.gwiyomi.vy = -140;
+        sfx.gameOver();
+      }
+    }
+
+    function recordCurrentSessionToLeaderboard() {
+      if (state.recordSavedThisRound || state.score <= 0) return;
+      state.recordSavedThisRound = true;
+      const course = getActiveCourses()[state.courseId];
+      saveScoreRecord({
+        name: state.playerName || '귀요미',
+        score: state.score,
+        mode: state.mode,
+        course: course.shortName,
+        targetCount: state.targetCount,
+        stage: state.stage,
+        clientTs: Date.now()
+      });
+    }
+
+    function completeStage() {
+      sfx.stageClear();
+      state.drops = [];
+      state.freezeTimer = 0;
+      addScore(state.stage * 200);
+
+      const remainingClouds = state.clouds.filter(Boolean).length;
+      document.getElementById('clear-score').textContent = state.score.toLocaleString();
+      document.getElementById('clear-clouds').textContent = remainingClouds;
+
+      const titleEl = document.getElementById('clear-title');
+      const descEl = document.getElementById('clear-desc');
+      const nextBtn = document.getElementById('btn-next-stage');
+
+      if (state.stage < 5) {
+        titleEl.textContent = `🎉 ${state.stage}단계 통과! 🎉`;
+        descEl.textContent = state.stage === 4
+          ? '대단해요! 다음은 폭우처럼 쏟아지는 대망의 5단계입니다!'
+          : '귀요미가 구름 위에서 신나게 춤을 춥니다!';
+        nextBtn.textContent = `${state.stage + 1}단계로 출발! (Space)`;
+      } else {
+        // 5단계 정복 시 순위표 자동 기록
+        recordCurrentSessionToLeaderboard();
+        titleEl.textContent = '👑 전설의 5단계 정복! 👑';
+        descEl.textContent = `'${state.playerName}'님의 기록이 지인 통합 순위표에 등록되었어요!`;
+        nextBtn.textContent = '5단계 한 번 더 도전하기 (Space)';
+      }
+
+      state.screen = 'STAGE_CLEAR';
+      stageClearOverlay.classList.remove('hidden');
+    }
+
+    function showGameOverScreen() {
+      state.screen = 'GAME_OVER';
+      recordCurrentSessionToLeaderboard();
+
+      document.getElementById('go-stage').textContent = `${state.stage}단계`;
+      document.getElementById('go-target').textContent = `${state.targetCount}개`;
+      document.getElementById('go-score').textContent = state.score.toLocaleString();
+      document.getElementById('retry-stage-num').textContent = state.stage;
+
+      const msgEl = document.getElementById('gameover-msg');
+      msgEl.textContent = state.score > 0
+        ? `✨ '${state.playerName}'님의 기록이 지인 통합 순위표에 등록되었어요!`
+        : '다음엔 꼭 점수를 모아 순위표에 이름을 올려보세요!';
+
+      setGameOverChoice(0);
+      gameOverOverlay.classList.remove('hidden');
+    }
+
+    function setGameOverChoice(idx) {
+      state.gameOverChoice = (idx + 4) % 4;
+      const btns = document.querySelectorAll('#gameover-choices .choice-btn');
+      btns.forEach((b, i) => {
+        b.classList.toggle('focused', i === state.gameOverChoice);
+      });
+    }
+
+    function executeGameOverChoice() {
+      if (state.gameOverChoice === 0) {
+        startGame(state.stage, true);
+      } else if (state.gameOverChoice === 1) {
+        startGame(1, true);
+      } else if (state.gameOverChoice === 2) {
+        openRankModal();
+      } else {
+        goHome();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. 파티클 & 플로팅 텍스트 유틸리티
+     * ============================================================================
+     */
+    function createParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 70 + Math.random() * 150;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 35,
+          size: 5 + Math.random() * 5,
+          color,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.9
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 9. 프레임 업데이트 & 시원시원하게 커진 일러스트/단어 렌더링
+     * ============================================================================
+     */
+    function update(dt) {
+      state.bgClouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x > width + 120) c.x = -120;
+      });
+
+      for (let i = 0; i < MAX_CLOUDS; i++) {
+        const targetScale = state.clouds[i] ? 1 : 0;
+        state.cloudAnim[i] += (targetScale - state.cloudAnim[i]) * Math.min(1, dt * 10);
+      }
+
+      const g = state.gwiyomi;
+      g.bouncePhase += dt * 5.2;
+      if (g.happyTimer > 0) g.happyTimer -= dt;
+      if (g.shockTimer > 0) g.shockTimer -= dt;
+      if (state.lightningFlash > 0) state.lightningFlash -= dt * 1.8;
+
+      if (!g.falling) {
+        g.x += (g.targetX - g.x) * Math.min(1, dt * 8);
+      } else {
+        g.vy += 680 * dt;
+        g.y += g.vy * dt;
+        g.rotation += 4.5 * dt;
+
+        if (g.y > height + 100 && state.screen === 'FALLING') {
+          showGameOverScreen();
+        }
+      }
+
+      state.particles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 240 * dt;
+        p.life -= dt;
+      });
+      state.particles = state.particles.filter(p => p.life > 0);
+
+      state.beams.forEach(b => (b.life -= dt));
+      state.beams = state.beams.filter(b => b.life > 0);
+
+      state.floatingTexts.forEach(ft => {
+        ft.y -= 40 * dt;
+        ft.life -= dt;
+      });
+      state.floatingTexts = state.floatingTexts.filter(ft => ft.life > 0);
+
+      updateNextTargetKeyHint();
+
+      if (state.screen !== 'PLAYING') return;
+
+      if (state.freezeTimer > 0) {
+        state.freezeTimer = Math.max(0, state.freezeTimer - dt);
+      } else {
+        const cfg = getCurrentStageConfig();
+        state.spawnTimer -= dt * 1000;
+        if (state.spawnTimer <= 0) {
+          spawnDrop();
+          state.spawnTimer = cfg.spawnInterval * (0.85 + Math.random() * 0.3);
+        }
+
+        const cloudDangerY = height - 76;
+        for (let i = state.drops.length - 1; i >= 0; i--) {
+          const d = state.drops[i];
+          d.y += d.speed * dt;
+          d.wobblePhase += dt * 3.0;
+
+          if (d.y >= cloudDangerY) {
+            state.drops.splice(i, 1);
+            if (!d.isChance) {
+              loseOneCloud(d.x);
+              if (state.screen !== 'PLAYING') break;
+            } else {
+              createParticles(d.x, d.y, '#fff59d', 10);
+            }
+          }
+        }
+      }
+    }
+
+    function drawSoftCloud(x, y, scale, fill = 'rgba(255,255,255,0.78)', stroke = null) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = fill;
+
+      ctx.beginPath();
+      ctx.arc(-32, 5, 25, 0, Math.PI * 2);
+      ctx.arc(-9, -9, 32, 0, Math.PI * 2);
+      ctx.arc(20, -5, 27, 0, Math.PI * 2);
+      ctx.arc(38, 7, 20, 0, Math.PI * 2);
+      ctx.roundRect(-38, 3, 82, 25, 12);
+      ctx.fill();
+
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 지우개 주인공 '귀요미' (전체화면 비율에 맞춰 1.18배 확대 렌더링)
+    function drawGwiyomi() {
+      const g = state.gwiyomi;
+      const bounceOffset = g.falling ? 0 : Math.abs(Math.sin(g.bouncePhase)) * -7;
+      const happyJump = g.happyTimer > 0 ? -12 : 0;
+
+      ctx.save();
+      ctx.translate(g.x, g.y + bounceOffset + happyJump);
+      ctx.scale(1.18, 1.18);
+      ctx.rotate(g.rotation);
+
+      ctx.strokeStyle = '#5d4963';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+
+      const legSwing = Math.sin(g.bouncePhase * 2) * 3;
+      ctx.beginPath();
+      ctx.moveTo(-10, 24);
+      ctx.lineTo(-12, 33 + legSwing);
+      ctx.moveTo(10, 24);
+      ctx.lineTo(12, 33 - legSwing);
+      ctx.stroke();
+
+      ctx.beginPath();
+      if (g.happyTimer > 0 || g.falling) {
+        ctx.moveTo(-22, 2);
+        ctx.lineTo(-32, -12);
+        ctx.moveTo(22, 2);
+        ctx.lineTo(32, -12);
+      } else {
+        ctx.moveTo(-22, 4);
+        ctx.lineTo(-30, 14);
+        ctx.moveTo(22, 4);
+        ctx.lineTo(30, 14);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff9f2';
+      ctx.strokeStyle = '#5d4963';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-23, -30, 46, 36, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff9ec7';
+      ctx.beginPath();
+      ctx.roundRect(-24, -4, 48, 30, [4, 4, 12, 12]);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-22, 2, 44, 5);
+      ctx.fillStyle = '#880e4f';
+      ctx.font = 'bold 10.5px Jua, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('귀요미', 0, 19);
+
+      const remainingClouds = state.clouds.filter(Boolean).length;
+      const isPanicked = remainingClouds <= 2 && !g.falling;
+
+      ctx.fillStyle = 'rgba(255, 118, 168, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-13, -12, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(13, -12, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#4a3f55';
+      ctx.fillStyle = '#4a3f55';
+      ctx.lineWidth = 2.4;
+
+      if (g.falling) {
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ㅠ  ㅠ', 0, -14);
+        ctx.beginPath();
+        ctx.arc(0, -8, 3, Math.PI, 0);
+        ctx.stroke();
+      } else if (g.shockTimer > 0) {
+        ctx.beginPath();
+        ctx.moveTo(-12, -20);
+        ctx.lineTo(-7, -17);
+        ctx.lineTo(-12, -14);
+        ctx.moveTo(12, -20);
+        ctx.lineTo(7, -17);
+        ctx.lineTo(12, -14);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -10, 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (g.happyTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(-9, -16, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(9, -16, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#ff5c97';
+        ctx.beginPath();
+        ctx.arc(0, -11, 4.5, 0, Math.PI);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-9, -17, 2.8, 0, Math.PI * 2);
+        ctx.arc(9, -17, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        if (isPanicked) {
+          ctx.arc(0, -9, 3, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#4fc3f7';
+          ctx.beginPath();
+          ctx.arc(27, -22 + Math.sin(g.bouncePhase * 3) * 3, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.arc(0, -12, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // 떨어지는 글자/단어 그리기 (큼직하고 시인성 높게 확대)
+    function drawDrop(d) {
+      const wobbleX = Math.sin(d.wobblePhase) * 3.5;
+      const x = d.x + wobbleX;
+      const y = d.y;
+      const isFrozen = state.freezeTimer > 0;
+      const isWord = state.mode === 'WORD';
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (!isWord) {
+        // [자리연습 모드] 큰 방울 (반지름 31px, 폰트 34px)
+        if (d.isChance) {
+          const pulse = 1 + Math.sin(d.wobblePhase * 2) * 0.08;
+          ctx.scale(pulse, pulse);
+
+          const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, 42);
+          grad.addColorStop(0, 'rgba(255, 241, 118, 0.95)');
+          grad.addColorStop(1, 'rgba(255, 213, 79, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 42, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isFrozen ? '#b3e5fc' : '#ffd54f';
+          ctx.strokeStyle = isFrozen ? '#0288d1' : '#ff8f00';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 31, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff9c4';
+          ctx.font = '15px sans-serif';
+          ctx.fillText('★', -20, -18);
+        } else {
+          ctx.fillStyle = isFrozen ? '#e1f5fe' : '#ffffff';
+          ctx.strokeStyle = isFrozen ? '#29b6f6' : '#ff8ec0';
+          ctx.lineWidth = 3.8;
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.ellipse(-10, -12, 8, 4.5, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isFrozen ? '#01579b' : d.isChance ? '#5d4000' : '#3e334a';
+        ctx.font = 'bold 34px Jua, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(d.text, 0, 2);
+      } else {
+        // [단어연습 모드] 큰 둥근 캡슐 (높이 50px, 폰트 27px)
+        ctx.font = 'bold 27px Jua, "Noto Sans KR", sans-serif';
+        const textWidth = ctx.measureText(d.text).width;
+        const pillW = Math.max(88, textWidth + 42);
+        const pillH = 50;
+
+        if (d.isChance) {
+          const pulse = 1 + Math.sin(d.wobblePhase * 2) * 0.05;
+          ctx.scale(pulse, pulse);
+
+          ctx.fillStyle = 'rgba(255, 238, 88, 0.38)';
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2 - 7, -pillH / 2 - 7, pillW + 14, pillH + 14, 30);
+          ctx.fill();
+
+          ctx.fillStyle = isFrozen ? '#b3e5fc' : '#ffd54f';
+          ctx.strokeStyle = isFrozen ? '#0288d1' : '#ff8f00';
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 25);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = isFrozen ? '#e1f5fe' : '#ffffff';
+          ctx.strokeStyle = isFrozen ? '#29b6f6' : '#64b5f6';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 25);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isFrozen ? '#01579b' : d.isChance ? '#5d4000' : '#3e334a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(d.text, 0, 2);
+      }
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      state.bgClouds.forEach(c => {
+        drawSoftCloud(c.x, c.y, c.scale, 'rgba(255, 255, 255, 0.68)');
+      });
+
+      if (state.freezeTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(179, 229, 252, 0.22)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(41, 182, 246, 0.65)';
+        ctx.lineWidth = 12;
+        ctx.strokeRect(6, 6, width - 12, height - 12);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < MAX_CLOUDS; i++) {
+        const s = state.cloudAnim[i];
+        if (s > 0.02) {
+          const geo = getCloudPlatformGeometry(i);
+          drawSoftCloud(geo.x, geo.y, s * 1.26, '#ffffff', '#90caf9');
+        }
+      }
+
+      drawGwiyomi();
+
+      state.beams.forEach(b => {
+        ctx.save();
+        ctx.strokeStyle = b.color;
+        ctx.globalAlpha = Math.max(0, b.life / 0.22);
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      state.drops.forEach(drawDrop);
+
+      state.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.fillStyle = ft.color;
+        ctx.font = 'bold 23px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      if (state.lightningFlash > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 253, 231, ${state.lightningFlash})`;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 10. 메인 애니메이션 루프 & 전체화면/순위표/파일저장 컨트롤
+     * ============================================================================
+     */
+    let lastTime = 0;
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // 전체화면 토글
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('이 브라우저 환경에서는 전체화면 권한이 제한되어 있어요.');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const btn = document.getElementById('btn-fullscreen');
+      btn.textContent = document.fullscreenElement ? '🗗 창모드' : '⛶ 전체화면';
+      requestAnimationFrame(resizeCanvas);
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', toggleFullScreen);
+
+    // 하단 가상 자판 숨기기/보이기 토글
+    const kbWrapper = document.getElementById('keyboard-wrapper');
+    const kbGuide = document.getElementById('keyboard-guide');
+    const btnToggleKb = document.getElementById('btn-toggle-kb');
+
+    btnToggleKb.addEventListener('click', () => {
+      const isCollapsed = kbGuide.classList.toggle('collapsed');
+      kbWrapper.classList.toggle('is-collapsed', isCollapsed);
+      btnToggleKb.textContent = isCollapsed ? '⌨️ 자판 보이기' : '⌨️ 자판 숨기기';
+      requestAnimationFrame(resizeCanvas);
+    });
+
+    // 순위표 모달 열기/닫기
+    let prevScreenBeforeRank = 'START';
+
+    function openRankModal() {
+      if (state.screen === 'PLAYING') {
+        state.screen = 'PAUSED';
+        prevScreenBeforeRank = 'PAUSED';
+      } else {
+        prevScreenBeforeRank = state.screen;
+      }
+      rankOverlay.classList.remove('hidden');
+      loadRankings();
+    }
+
+    function closeRankModal() {
+      rankOverlay.classList.add('hidden');
+      if (prevScreenBeforeRank === 'PAUSED') {
+        pauseOverlay.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btn-open-rank').addEventListener('click', openRankModal);
+    document.getElementById('btn-go-rank').addEventListener('click', openRankModal);
+    document.getElementById('btn-pause-rank').addEventListener('click', openRankModal);
+    document.getElementById('btn-close-rank').addEventListener('click', closeRankModal);
+    document.getElementById('btn-refresh-rank').addEventListener('click', loadRankings);
+    document.getElementById('btn-export-csv').addEventListener('click', exportRankingsToCSV);
+
+    document.querySelectorAll('#rank-tabs .rank-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#rank-tabs .rank-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentRankFilter = tab.dataset.filter;
+        renderRankingTable();
+      });
+    });
+
+    // 현재 HTML 전체 소스를 index.html로 다운로드
+    document.getElementById('btn-download-html').addEventListener('click', () => {
+      const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 index.html 파일로 저장되었습니다! GitHub에 바로 올리세요.');
+    });
+
+    // 목표 개수 선택 동기화 (모달 버튼 & 상단 HUD 드롭다운)
+    function setTargetCount(count) {
+      state.targetCount = Number(count);
+      document.querySelectorAll('#target-selector .target-btn').forEach(b => {
+        b.classList.toggle('selected', Number(b.dataset.target) === state.targetCount);
+      });
+      updateHUD();
+    }
+
+    document.querySelectorAll('#target-selector .target-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTargetCount(btn.dataset.target));
+    });
+
+    hudTargetSelect.addEventListener('change', (e) => {
+      setTargetCount(e.target.value);
+      e.target.blur();
+      if (state.screen === 'PLAYING' && state.mode === 'WORD') {
+        wordInput.focus();
+      }
+    });
+
+    // 단어연습 입력창 이벤트
+    wordInput.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        pauseGame();
+        return;
+      }
+
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) {
+          setTimeout(() => submitWordInput(), 0);
+        } else {
+          submitWordInput();
+        }
+      } else if (KEY_MAP[e.code]) {
+        flashKeyUI(e.code);
+      }
+    });
+
+    document.getElementById('btn-word-submit').addEventListener('click', () => {
+      submitWordInput();
+      wordInput.focus();
+    });
+
+    // 전역 키보드 단축키 처리
+    window.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'SELECT') {
+        if (e.code === 'Enter' && document.activeElement !== wordInput) {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+      }
+
+      if (!rankOverlay.classList.contains('hidden')) {
+        if (e.code === 'Escape') closeRankModal();
+        return;
+      }
+
+      if (state.screen === 'START') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          startGame(state.stage, true);
+        }
+        return;
+      }
+
+      if (state.screen === 'STAGE_CLEAR') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          const nextStage = state.stage < 5 ? state.stage + 1 : 5;
+          stageClearOverlay.classList.add('hidden');
+          startGame(nextStage, false);
+        }
+        return;
+      }
+
+      if (state.screen === 'GAME_OVER') {
+        if (e.code === 'ArrowDown' || e.code === 'ArrowRight') {
+          setGameOverChoice(state.gameOverChoice + 1);
+        } else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') {
+          setGameOverChoice(state.gameOverChoice - 1);
+        } else if (e.code === 'Digit1') {
+          setGameOverChoice(0);
+          executeGameOverChoice();
+        } else if (e.code === 'Digit2') {
+          setGameOverChoice(1);
+          executeGameOverChoice();
+        } else if (e.code === 'Digit3') {
+          setGameOverChoice(2);
+          executeGameOverChoice();
+        } else if (e.code === 'Escape') {
+          setGameOverChoice(3);
+          executeGameOverChoice();
+        } else if (e.code === 'Space' || e.code === 'Enter') {
+          executeGameOverChoice();
+        }
+        return;
+      }
+
+      if (state.screen === 'PAUSED') {
+        if (e.code === 'Space' || e.code === 'Escape') {
+          resumeGame();
+        } else if (e.code === 'KeyR') {
+          startGame(state.stage, true);
+        } else if (e.code === 'KeyL') {
+          openRankModal();
+        } else if (e.code === 'KeyH') {
+          goHome();
+        }
+        return;
+      }
+
+      if (state.screen === 'PLAYING' && e.code === 'Escape') {
+        pauseGame();
+        return;
+      }
+
+      if (state.screen === 'PLAYING' && state.mode === 'POSITION' && KEY_MAP[e.code]) {
+        const mapping = KEY_MAP[e.code];
+        const char = e.shiftKey ? mapping.shift : mapping.normal;
+        handlePositionKeyInput(char, e.code);
+      }
+    });
+
+    // 모드 전환 탭
+    document.querySelectorAll('#mode-tabs .mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#mode-tabs .mode-tab').forEach(t => t.classList.remove('selected'));
+        tab.classList.add('selected');
+        state.mode = tab.dataset.mode;
+        state.courseId = 0;
+        renderCourseCards();
+        updateKeyboardCourseHighlight();
+        updateHUD();
+      });
+    });
+
+    // 단계 선택 버튼
+    document.querySelectorAll('#stage-selector .stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stage-selector .stage-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.stage = Number(btn.dataset.stage);
+        updateHUD();
+      });
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => startGame(state.stage, true));
+    document.getElementById('btn-next-stage').addEventListener('click', () => {
+      const nextStage = state.stage < 5 ? state.stage + 1 : 5;
+      stageClearOverlay.classList.add('hidden');
+      startGame(nextStage, false);
+    });
+
+    document.querySelectorAll('#gameover-choices .choice-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => setGameOverChoice(Number(btn.dataset.choice)));
+      btn.addEventListener('click', () => {
+        setGameOverChoice(Number(btn.dataset.choice));
+        executeGameOverChoice();
+      });
+    });
+
+    function pauseGame() {
+      if (state.screen !== 'PLAYING') return;
+      state.screen = 'PAUSED';
+      sfx.stopBgm();
+      pauseOverlay.classList.remove('hidden');
+    }
+
+    function resumeGame() {
+      if (state.screen !== 'PAUSED') return;
+      pauseOverlay.classList.add('hidden');
+      state.screen = 'PLAYING';
+      lastTime = performance.now();
+      sfx.startBgm();
+      if (state.mode === 'WORD') {
+        setTimeout(() => wordInput.focus(), 30);
+      }
+    }
+
+    function goHome() {
+      state.screen = 'START';
+      sfx.stopBgm();
+      hideAllOverlays();
+      wordInputBar.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+      requestAnimationFrame(resizeCanvas);
+    }
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      if (state.screen === 'PLAYING') pauseGame();
+      else if (state.screen === 'PAUSED') resumeGame();
+    });
+
+    document.getElementById('btn-resume').addEventListener('click', resumeGame);
+    document.getElementById('btn-pause-restart').addEventListener('click', () => startGame(state.stage, true));
+    document.getElementById('btn-pause-home').addEventListener('click', goHome);
+
+    // BGM 켜기/끄기 버튼
+    const btnBgm = document.getElementById('btn-bgm');
+    btnBgm.addEventListener('click', () => {
+      sfx.bgmEnabled = !sfx.bgmEnabled;
+      btnBgm.textContent = sfx.bgmEnabled ? '🎵 BGM' : '🎵 BGM 끔';
+      btnBgm.classList.toggle('off', !sfx.bgmEnabled);
+      if (sfx.bgmEnabled) {
+        if (state.screen === 'PLAYING') sfx.startBgm();
+        showToast('🎵 배경음악이 켜졌습니다.');
+      } else {
+        sfx.stopBgm();
+        showToast('🔇 배경음악이 꺼졌습니다.');
+      }
+    });
+
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      btnSound.textContent = sfx.muted ? '🔇 효과음 끔' : '🔊 효과음';
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      renderCourseCards();
+      buildKeyboardGuide();
+      resizeCanvas();
+      initBackgroundClouds();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+
+</body></html>
